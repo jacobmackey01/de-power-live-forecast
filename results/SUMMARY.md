@@ -2,10 +2,10 @@
 
 The evaluation window closed on 2026-10-31. The formal assessment against the pre-registered success criteria is in [FINAL_REPORT.md](FINAL_REPORT.md), written once every window day is scored or recorded missed.
 
-*Updated 2026-12-11T06:53:04+00:00*
+*Updated 2026-12-11T12:12:23+00:00*
 
 - Days scored: **114**
-- Days missed: **14** (2026-08-28, 2026-08-29, 2026-08-30, 2026-08-31, 2026-09-01, 2026-09-02, 2026-09-03, 2026-09-04, 2026-10-25, 2026-11-28, 2026-12-02, 2026-12-03, 2026-12-04, 2026-12-11)
+- Days missed: **15** (2026-08-28, 2026-08-29, 2026-08-30, 2026-08-31, 2026-09-01, 2026-09-02, 2026-09-03, 2026-09-04, 2026-10-25, 2026-11-28, 2026-12-02, 2026-12-03, 2026-12-04, 2026-12-11, 2026-12-12)
 
 ## Evaluation window (through 2026-10-31)
 
