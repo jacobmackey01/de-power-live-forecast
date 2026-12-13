@@ -67,6 +67,11 @@ on:
         required: false
         default: true
         type: boolean
+      final_attempt:
+        description: "Record a miss if sealing fails while the gate is still open. The outside trigger's early dispatch passes false, so a later attempt can still retry"
+        required: false
+        default: true
+        type: boolean
 
 permissions:
   contents: write
@@ -167,10 +172,13 @@ jobs:
           done
           exit 1
 
-      # A failed seal is final only when nothing scheduled can still retry it:
-      # the gate has closed, or this is the last cron of the day, or the run was
-      # manual. Otherwise the job still fails, loudly, but writes no MISSED row,
-      # and the next scheduled run finds the day unsealed and tries again.
+      # A failed seal is final only when nothing can still retry it: the gate
+      # has closed, or this is the last cron of the day, or the run was
+      # dispatched as a final attempt (every manual run, unless it passes
+      # final_attempt=false). Otherwise the job still fails, loudly, but writes
+      # no MISSED row, and a later run finds the day unsealed and tries again.
+      # The outside trigger (ops/seal-trigger) dispatches twice a morning; its
+      # first dispatch passes final_attempt=false and its second does not.
       # Event values reach bash through env, never through interpolation.
       - name: Record a miss if sealing failed
         id: miss
@@ -178,13 +186,19 @@ jobs:
         env:
           EVENT_NAME: ${{ github.event_name }}
           EVENT_SCHEDULE: ${{ github.event.schedule }}
+          FINAL_ATTEMPT: ${{ github.event.inputs.final_attempt }}
         run: |
           TARGET=$(TZ=Europe/Berlin date -d tomorrow +%Y-%m-%d)
           GATE=$(TZ=Europe/Berlin date -d "today $GATE_LOCAL" +%s)
-          if [ "$EVENT_NAME" = "schedule" ] \
-              && [ "$EVENT_SCHEDULE" != "$LAST_SCHEDULED_CRON" ] \
-              && [ "$(date +%s)" -lt "$GATE" ]; then
-            echo "Sealing failed, but the gate is still open and a later scheduled run will retry."
+          EARLY=false
+          if [ "$EVENT_NAME" = "schedule" ] && [ "$EVENT_SCHEDULE" != "$LAST_SCHEDULED_CRON" ]; then
+            EARLY=true
+          fi
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ "$FINAL_ATTEMPT" = "false" ]; then
+            EARLY=true
+          fi
+          if [ "$EARLY" = "true" ] && [ "$(date +%s)" -lt "$GATE" ]; then
+            echo "Sealing failed, but the gate is still open and a later run will retry."
             echo "No MISSED row is written by this run."
             echo "recorded=false" >> "$GITHUB_OUTPUT"
             exit 0

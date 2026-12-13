@@ -130,6 +130,14 @@ GitHub's scheduled-run queue. A delay beyond about eleven hours on the earliest
 cron, or a day on which the queue drops every run, is still a miss. Only a
 trigger from outside GitHub removes that.
 
+**December 2026: the outside trigger.** From 10 December the queue ran 10 to
+14 hours late and 11, 12 and 13 December were missed. Since 14 December a
+Vercel cron (`ops/seal-trigger/README.md`) dispatches both seal workflows
+between 05:00 and 06:00 UTC and again between 07:00 and 08:00 UTC. Dispatched
+runs wait for the same window, so the seal hour does not change. The first
+dispatch passes `final_attempt=false`, so a failure there records no miss
+while the backup dispatch can still retry.
+
 **The seal hour moves, for real this time.** From the first seal after this
 change, forecasts are expected to be sealed at 07:30 local instead of between
 08:34 and 11:22. The 3h30 gap from the training cutoff described above was the design
