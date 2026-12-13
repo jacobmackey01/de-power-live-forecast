@@ -1,0 +1,6 @@
+{
+  "name": "de-power-seal-trigger",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "24.x" }
+}

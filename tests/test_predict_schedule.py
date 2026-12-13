@@ -416,3 +416,93 @@ def test_the_gate_in_the_workflow_is_the_gate_in_the_code():
     match = GATE_RE.search(_workflow())
     assert match, "predict.yml no longer declares GATE_LOCAL"
     assert (int(match.group(1)), int(match.group(2))) == (AUCTION_CLOSE_LOCAL_HOUR, 0)
+
+
+# ---- The outside trigger ----------------------------------------------------
+
+
+def _miss_script() -> str:
+    """The 'Record a miss' step as a shell script, inputs taken from env."""
+    workflow = _workflow()
+    block = workflow[workflow.index("      - name: Record a miss if sealing failed"):]
+    body = block.split("run: |\n", 1)[1]
+    lines = []
+    for line in body.splitlines():
+        if line and not line.startswith("          "):
+            break
+        lines.append(line[10:])
+    script = "\n".join(lines) + "\n"
+    # v1 interpolates the run id, a number GitHub controls; stand one in.
+    return script.replace("${{ github.run_id }}", "1")
+
+
+def _gnu_date() -> bool:
+    import subprocess
+
+    probe = subprocess.run(["date", "-d", "today 12:00", "+%s"], capture_output=True, text=True)
+    return probe.returncode == 0
+
+
+def _run_miss(tmp_path, *, event: str, schedule: str = "", final: str = "", gate_open: bool):
+    """Run the step with a stand-in `python` that only reports being called."""
+    import os
+    import stat
+    import subprocess
+
+    fake = tmp_path / "bin"
+    fake.mkdir(exist_ok=True)
+    stub = fake / "python"
+    stub.write_text("#!/bin/sh\necho RECORDED \"$@\"\n")
+    stub.chmod(stub.stat().st_mode | stat.S_IEXEC)
+    last = LAST_CRON_RE.search(_workflow())
+    env = {
+        **os.environ,
+        "PATH": f"{fake}{os.pathsep}{os.environ['PATH']}",
+        "EVENT_NAME": event,
+        "EVENT_SCHEDULE": schedule,
+        "FINAL_ATTEMPT": final,
+        "RUN_ID": "1",
+        "RUNNER_TEMP": str(tmp_path),
+        "GITHUB_OUTPUT": str(tmp_path / "out"),
+        "LAST_SCHEDULED_CRON": f"{last.group(1)} {last.group(2)} * * *",
+        # Today's gate at 23:59 local is still open; at 00:00 it has closed.
+        "GATE_LOCAL": "23:59" if gate_open else "00:00",
+    }
+    result = subprocess.run(["bash", "-e", "-c", _miss_script()], capture_output=True, text=True, env=env)
+    assert result.returncode == 0, result.stdout + result.stderr
+    return "RECORDED" in result.stdout
+
+
+def test_the_miss_step_reads_final_attempt_through_env():
+    workflow = _workflow()
+    assert "FINAL_ATTEMPT: ${{ github.event.inputs.final_attempt }}" in workflow
+    assert '[ "$FINAL_ATTEMPT" = "false" ]' in workflow
+    assert "inputs.final_attempt }}\"" not in workflow
+
+
+@pytest.mark.skipif(not _gnu_date(), reason="the step uses GNU date, as the runner does")
+@pytest.mark.parametrize(
+    "event,schedule,final,gate_open,recorded",
+    [
+        # The outside trigger's first dispatch leaves the day to its second.
+        ("workflow_dispatch", "", "false", True, False),
+        # Its second dispatch, and any manual run, is final.
+        ("workflow_dispatch", "", "true", True, True),
+        ("workflow_dispatch", "", "", True, True),
+        # After the gate, every run records the miss.
+        ("workflow_dispatch", "", "false", False, True),
+        # Scheduled runs are unchanged.
+        ("schedule", "0 0 * * *", "", True, False),
+        ("schedule", "0 0 * * *", "", False, True),
+    ],
+)
+def test_who_records_a_miss(tmp_path, event, schedule, final, gate_open, recorded):
+    assert _run_miss(tmp_path, event=event, schedule=schedule, final=final, gate_open=gate_open) is recorded
+
+
+@pytest.mark.skipif(not _gnu_date(), reason="the step uses GNU date, as the runner does")
+def test_the_last_cron_still_records_a_miss_before_the_gate(tmp_path):
+    last = LAST_CRON_RE.search(_workflow())
+    assert _run_miss(
+        tmp_path, event="schedule", schedule=f"{last.group(1)} {last.group(2)} * * *", gate_open=True
+    )

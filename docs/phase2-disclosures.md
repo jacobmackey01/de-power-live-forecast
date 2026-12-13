@@ -226,3 +226,25 @@ direct SMARD feed. The interval error pool, however, is computed at each seal
 from the combined series, so a sealed day whose actual prices SMARD lacks
 (the first is 20 November) enters the pool with mirror prices as its actuals.
 Earlier ledger entries and forecasts are preserved.
+
+
+## 11. An outside trigger for the seal
+
+Section 5 of the pre-registration describes three scheduled starts a night.
+From 10 December 2026, GitHub started those runs 10 to 14 hours late, after
+the gate. Both v1 and v2 recorded 11, 12 and 13 December as MISSED, and the
+14 December forecast was sealed with 58 minutes to spare.
+
+From 14 December, a Vercel cron (`ops/seal-trigger`) also dispatches both seal
+workflows twice each morning: once between 05:00 and 06:00 UTC and once
+between 07:00 and 08:00 UTC. The dispatched runs use the same code, the same
+seal windows and the same gate checks as scheduled runs. Only when they start
+is different. The three scheduled starts remain.
+
+This adds one rule. A dispatched run may pass `final_attempt=false`, and then
+a failed seal records no miss while the gate is still open, as with an early
+cron. The trigger's first dispatch does this, so that a passing data outage
+does not cost the day while a second attempt is still due. Every other
+dispatched run, including any started by hand, is final as before. A day with
+no seal by the gate is still recorded as MISSED and still counts against the
+record. The forecast model, its inputs and the scoring are unchanged.
