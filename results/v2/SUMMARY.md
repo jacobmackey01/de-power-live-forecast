@@ -2,12 +2,12 @@
 
 Evaluation window **2026-11-13 to 2027-02-28**, judged against the criteria frozen in [`PREREGISTRATION_PHASE2.md`](../../PREREGISTRATION_PHASE2.md) before the first v2 prediction. Computed by `python -m de_power_live.v2.final_report` from [`ledger.jsonl`](ledger.jsonl) alone.
 
-**Provisional.** 77 window day(s) are not yet scored. The numbers below are the record so far, on the final report's own definitions; no verdict is final until the window closes.
+**Provisional.** 76 window day(s) are not yet scored. The numbers below are the record so far, on the final report's own definitions; no verdict is final until the window closes.
 
 ## The record
 
 - Calendar days in the window: **108**
-- Scored: **20** days, 480 hours
+- Scored: **21** days, 504 hours
 - Missed: **11** (2026-11-21, 2026-11-22, 2026-11-23, 2026-11-24, 2026-11-25, 2026-12-02, 2026-12-03, 2026-12-04, 2026-12-11, 2026-12-12, 2026-12-13)
   - 2026-11-21: predict-v2 job failed in run 44716634213: de_power_live.v2.features.LeakageError: newest price is for 2026-11-19, but the seal day 2026-11-20 cleared yesterday and is the anchor of every forecast
   - 2026-11-22: predict-v2 job failed in run 44891900663: de_power_live.v2.features.LeakageError: newest price is for 2026-11-19, but the seal day 2026-11-21 cleared yesterday and is the anchor of every forecast
@@ -20,7 +20,7 @@ Evaluation window **2026-11-13 to 2027-02-28**, judged against the criteria froz
   - 2026-12-11: predict-v2 job failed in run 48534313475: de_power_live.predict.SealError: auction for 2026-12-11 closed at 2026-12-10T11:00:00+00:00; it is now 2026-12-10T11:31:04.761832+00:00. Refusing to seal a forecast after gate closure.
   - 2026-12-12: predict-v2 job failed in run 48778979058: de_power_live.predict.SealError: auction for 2026-12-12 closed at 2026-12-11T11:00:00+00:00; it is now 2026-12-11T12:15:51.628127+00:00. Refusing to seal a forecast after gate closure.
   - 2026-12-13: predict-v2 job failed in run 48973534248: de_power_live.v2.inputs.InputError: Price history failed 3 times: InputError: SMARD prices repeat an hour or include a delivery day beyond the seal day
-- Seal margin before gate closure: minimum 74 min, median 260 min
+- Seal margin before gate closure: minimum 58 min, median 260 min
 - Model version(s): `v2` (source `942c4edc75b2`)
 - Bootstrap: 10,000 draws, block = one power day, seed 20270303
 
@@ -28,44 +28,44 @@ Evaluation window **2026-11-13 to 2027-02-28**, judged against the criteria froz
 
 | Call | Criterion | Result | So far |
 |---|---|---|---|
-| **A** price level | MAE skill vs same hour yesterday > 0, 95% CI excluding 0 | +0.430 [+0.180, +0.599] | **PASS** |
-| **B** spike hours | PR-AUC beats the hour-of-day baseline, CI excluding 0, at least 30 events | 0.251 vs 0.142, difference +0.108 [-0.011, +0.550] (30 events) | **NULL** |
-| **C** intervals | 50% and 80% coverage within 5 points of nominal | 50%: 0.496, 80%: 0.806 | **PASS** |
+| **A** price level | MAE skill vs same hour yesterday > 0, 95% CI excluding 0 | +0.416 [+0.168, +0.579] | **PASS** |
+| **B** spike hours | PR-AUC beats the hour-of-day baseline, CI excluding 0, at least 30 events | 0.238 vs 0.136, difference +0.102 [-0.012, +0.481] (30 events) | **NULL** |
+| **C** intervals | 50% and 80% coverage within 5 points of nominal | 50%: 0.488, 80%: 0.792 | **PASS** |
 
 ## Call A: price level
 
 | | MAE (EUR/MWh) | Skill of model | 95% CI |
 |---|---|---|---|
-| Model | 36.00 | | |
-| Same hour yesterday (tested) | 63.13 | +0.430 | [+0.180, +0.599] |
-| Same hour last week (reported) | 90.63 | +0.603 | [+0.380, +0.730] |
+| Model | 36.75 | | |
+| Same hour yesterday (tested) | 62.91 | +0.416 | [+0.168, +0.579] |
+| Same hour last week (reported) | 93.57 | +0.607 | [+0.410, +0.725] |
 
-Model RMSE 62.91 EUR/MWh, bias +13.42 EUR/MWh (negative = forecast below outturn).
+Model RMSE 62.84 EUR/MWh, bias +15.24 EUR/MWh (negative = forecast below outturn).
 
 | Month | Days | Model MAE | Yesterday MAE | Skill |
 |---|---|---|---|---|
 | 2026-11 | 13 | 23.03 | 54.12 | +0.574 |
-| 2026-12 | 7 | 60.09 | 79.84 | +0.247 |
+| 2026-12 | 8 | 59.03 | 77.18 | +0.235 |
 
-Against v1 on the 19 days both sealed (descriptive, no verdict): v2's MAE is -27.99 EUR/MWh relative to v1's, 95% CI [-42.46, -11.24].
+Against v1 on the 20 days both sealed (descriptive, no verdict): v2's MAE is -27.04 EUR/MWh relative to v1's, 95% CI [-41.21, -10.60].
 
 ## Call B: spike hours
 
 A spike hour is one whose price is above the 90th percentile of the hourly prices of the 28 delivery days before it. The baseline is how often that wall-clock hour was above the same threshold over the same days. Both were sealed with the forecast.
 
-Brier score: model 0.0837, baseline 0.0590. Bootstrap draws without an event: 371.
+Brier score: model 0.0831, baseline 0.0570. Bootstrap draws without an event: 410.
 
 | Forecast P(spike) | Hours | Mean forecast | Observed rate |
 |---|---|---|---|
-| 0.0-0.1 | 376 | 0.025 | 0.003 |
-| 0.1-0.2 | 27 | 0.135 | 0.148 |
-| 0.2-0.3 | 15 | 0.235 | 0.467 |
+| 0.0-0.1 | 394 | 0.025 | 0.003 |
+| 0.1-0.2 | 29 | 0.133 | 0.138 |
+| 0.2-0.3 | 16 | 0.233 | 0.438 |
 | 0.3-0.4 | 8 | 0.354 | 0.250 |
 | 0.4-0.5 | 8 | 0.456 | 0.375 |
-| 0.5-0.6 | 10 | 0.531 | 0.400 |
+| 0.5-0.6 | 11 | 0.533 | 0.364 |
 | 0.6-0.7 | 9 | 0.646 | 0.889 |
-| 0.7-0.8 | 3 | 0.756 | 0.000 |
-| 0.8-0.9 | 5 | 0.843 | 0.200 |
+| 0.7-0.8 | 4 | 0.765 | 0.000 |
+| 0.8-0.9 | 6 | 0.836 | 0.167 |
 | 0.9-1.0 | 19 | 0.986 | 0.000 |
 
 Phase 1's targets, reported without a verdict:
@@ -79,26 +79,26 @@ Phase 1's targets, reported without a verdict:
 
 | Interval | Coverage | Binomial 95% CI | Day-block 95% CI | Mean width | Within 5 points |
 |---|---|---|---|---|---|
-| 50% | 0.496 | [0.451, 0.540] | [0.392, 0.602] | 43.8 | yes |
-| 80% | 0.806 | [0.769, 0.839] | [0.710, 0.896] | 102.3 | yes |
+| 50% | 0.488 | [0.445, 0.532] | [0.387, 0.591] | 43.3 | yes |
+| 80% | 0.792 | [0.754, 0.825] | [0.696, 0.881] | 101.1 | yes |
 
 The verdict uses pooled point coverage. Coverage by month is a declared secondary result:
 
 | Month | 50% | 80% |
 |---|---|---|
 | 2026-11 | 0.506 | 0.849 |
-| 2026-12 | 0.476 | 0.726 |
+| 2026-12 | 0.458 | 0.698 |
 
 | Band | Hours | Expected |
 |---|---|---|
-| < q0.1 | 59 | 48 |
-| q0.1-q0.25 | 87 | 72 |
-| q0.25-q0.5 | 118 | 120 |
-| q0.5-q0.75 | 120 | 120 |
-| q0.75-q0.9 | 62 | 72 |
-| > q0.9 | 34 | 48 |
+| < q0.1 | 71 | 50 |
+| q0.1-q0.25 | 91 | 76 |
+| q0.25-q0.5 | 126 | 126 |
+| q0.5-q0.75 | 120 | 126 |
+| q0.75-q0.9 | 62 | 76 |
+| > q0.9 | 34 | 50 |
 
-Mean pinball loss by quantile: 0.1: 12.75, 0.25: 16.97, 0.5: 17.74, 0.75: 13.85, 0.9: 8.81.
+Mean pinball loss by quantile: 0.1: 12.89, 0.25: 17.25, 0.5: 17.98, 0.75: 13.89, 0.9: 8.76.
 
 ## What this does and does not show
 
