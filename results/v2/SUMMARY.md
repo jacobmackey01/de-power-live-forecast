@@ -2,12 +2,12 @@
 
 Evaluation window **2026-11-13 to 2027-02-28**, judged against the criteria frozen in [`PREREGISTRATION_PHASE2.md`](../../PREREGISTRATION_PHASE2.md) before the first v2 prediction. Computed by `python -m de_power_live.v2.final_report` from [`ledger.jsonl`](ledger.jsonl) alone.
 
-**Provisional.** 76 window day(s) are not yet scored. The numbers below are the record so far, on the final report's own definitions; no verdict is final until the window closes.
+**Provisional.** 75 window day(s) are not yet scored. The numbers below are the record so far, on the final report's own definitions; no verdict is final until the window closes.
 
 ## The record
 
 - Calendar days in the window: **108**
-- Scored: **21** days, 504 hours
+- Scored: **22** days, 528 hours
 - Missed: **11** (2026-11-21, 2026-11-22, 2026-11-23, 2026-11-24, 2026-11-25, 2026-12-02, 2026-12-03, 2026-12-04, 2026-12-11, 2026-12-12, 2026-12-13)
   - 2026-11-21: predict-v2 job failed in run 44716634213: de_power_live.v2.features.LeakageError: newest price is for 2026-11-19, but the seal day 2026-11-20 cleared yesterday and is the anchor of every forecast
   - 2026-11-22: predict-v2 job failed in run 44891900663: de_power_live.v2.features.LeakageError: newest price is for 2026-11-19, but the seal day 2026-11-21 cleared yesterday and is the anchor of every forecast
@@ -28,36 +28,36 @@ Evaluation window **2026-11-13 to 2027-02-28**, judged against the criteria froz
 
 | Call | Criterion | Result | So far |
 |---|---|---|---|
-| **A** price level | MAE skill vs same hour yesterday > 0, 95% CI excluding 0 | +0.416 [+0.168, +0.579] | **PASS** |
-| **B** spike hours | PR-AUC beats the hour-of-day baseline, CI excluding 0, at least 30 events | 0.238 vs 0.136, difference +0.102 [-0.012, +0.481] (30 events) | **NULL** |
-| **C** intervals | 50% and 80% coverage within 5 points of nominal | 50%: 0.488, 80%: 0.792 | **PASS** |
+| **A** price level | MAE skill vs same hour yesterday > 0, 95% CI excluding 0 | +0.422 [+0.180, +0.583] | **PASS** |
+| **B** spike hours | PR-AUC beats the hour-of-day baseline, CI excluding 0, at least 30 events | 0.238 vs 0.131, difference +0.107 [-0.007, +0.460] (30 events) | **NULL** |
+| **C** intervals | 50% and 80% coverage within 5 points of nominal | 50%: 0.481, 80%: 0.795 | **PASS** |
 
 ## Call A: price level
 
 | | MAE (EUR/MWh) | Skill of model | 95% CI |
 |---|---|---|---|
-| Model | 36.75 | | |
-| Same hour yesterday (tested) | 62.91 | +0.416 | [+0.168, +0.579] |
-| Same hour last week (reported) | 93.57 | +0.607 | [+0.410, +0.725] |
+| Model | 35.69 | | |
+| Same hour yesterday (tested) | 61.71 | +0.422 | [+0.180, +0.583] |
+| Same hour last week (reported) | 93.81 | +0.620 | [+0.434, +0.733] |
 
-Model RMSE 62.84 EUR/MWh, bias +15.24 EUR/MWh (negative = forecast below outturn).
+Model RMSE 61.49 EUR/MWh, bias +14.06 EUR/MWh (negative = forecast below outturn).
 
 | Month | Days | Model MAE | Yesterday MAE | Skill |
 |---|---|---|---|---|
 | 2026-11 | 13 | 23.03 | 54.12 | +0.574 |
-| 2026-12 | 8 | 59.03 | 77.18 | +0.235 |
+| 2026-12 | 9 | 53.97 | 72.67 | +0.257 |
 
-Against v1 on the 20 days both sealed (descriptive, no verdict): v2's MAE is -27.04 EUR/MWh relative to v1's, 95% CI [-41.21, -10.60].
+Against v1 on the 21 days both sealed (descriptive, no verdict): v2's MAE is -26.18 EUR/MWh relative to v1's, 95% CI [-39.98, -10.60].
 
 ## Call B: spike hours
 
 A spike hour is one whose price is above the 90th percentile of the hourly prices of the 28 delivery days before it. The baseline is how often that wall-clock hour was above the same threshold over the same days. Both were sealed with the forecast.
 
-Brier score: model 0.0831, baseline 0.0570. Bootstrap draws without an event: 410.
+Brier score: model 0.0793, baseline 0.0552. Bootstrap draws without an event: 421.
 
 | Forecast P(spike) | Hours | Mean forecast | Observed rate |
 |---|---|---|---|
-| 0.0-0.1 | 394 | 0.025 | 0.003 |
+| 0.0-0.1 | 418 | 0.023 | 0.002 |
 | 0.1-0.2 | 29 | 0.133 | 0.138 |
 | 0.2-0.3 | 16 | 0.233 | 0.438 |
 | 0.3-0.4 | 8 | 0.354 | 0.250 |
@@ -79,26 +79,26 @@ Phase 1's targets, reported without a verdict:
 
 | Interval | Coverage | Binomial 95% CI | Day-block 95% CI | Mean width | Within 5 points |
 |---|---|---|---|---|---|
-| 50% | 0.488 | [0.445, 0.532] | [0.387, 0.591] | 43.3 | yes |
-| 80% | 0.792 | [0.754, 0.825] | [0.696, 0.881] | 101.1 | yes |
+| 50% | 0.481 | [0.439, 0.524] | [0.383, 0.580] | 42.8 | yes |
+| 80% | 0.795 | [0.759, 0.828] | [0.701, 0.881] | 100.0 | yes |
 
 The verdict uses pooled point coverage. Coverage by month is a declared secondary result:
 
 | Month | 50% | 80% |
 |---|---|---|
 | 2026-11 | 0.506 | 0.849 |
-| 2026-12 | 0.458 | 0.698 |
+| 2026-12 | 0.444 | 0.718 |
 
 | Band | Hours | Expected |
 |---|---|---|
-| < q0.1 | 71 | 50 |
-| q0.1-q0.25 | 91 | 76 |
-| q0.25-q0.5 | 126 | 126 |
-| q0.5-q0.75 | 120 | 126 |
-| q0.75-q0.9 | 62 | 76 |
-| > q0.9 | 34 | 50 |
+| < q0.1 | 71 | 53 |
+| q0.1-q0.25 | 91 | 79 |
+| q0.25-q0.5 | 128 | 132 |
+| q0.5-q0.75 | 126 | 132 |
+| q0.75-q0.9 | 75 | 79 |
+| > q0.9 | 37 | 53 |
 
-Mean pinball loss by quantile: 0.1: 12.89, 0.25: 17.25, 0.5: 17.98, 0.75: 13.89, 0.9: 8.76.
+Mean pinball loss by quantile: 0.1: 12.59, 0.25: 16.88, 0.5: 17.59, 0.75: 13.55, 0.9: 8.47.
 
 ## What this does and does not show
 
