@@ -138,6 +138,14 @@ runs wait for the same window, so the seal hour does not change. The first
 dispatch passes `final_attempt=false`, so a failure there records no miss
 while the backup dispatch can still retry.
 
+**A second check after the refresh.** With the trigger in place, scheduled and
+dispatched runs often overlap. A run queued behind the sealing run starts from
+the commit it was triggered on, which is older than the seal. From 17 December
+such runs tried to seal again, were refused by the write-once rule and failed,
+twice a day, on days that were safely sealed. No forecast and no ledger row was
+affected. Both workflows now repeat the guard on the refreshed checkout, and a
+run that finds the day sealed ends there.
+
 **The seal hour moves, for real this time.** From the first seal after this
 change, forecasts are expected to be sealed at 07:30 local instead of between
 08:34 and 11:22. The 3h30 gap from the training cutoff described above was the design
