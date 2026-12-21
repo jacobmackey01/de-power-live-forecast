@@ -147,6 +147,25 @@ jobs:
         run: |
           git pull --ff-only || echo "::warning::could not refresh the checkout; sealing on the commit already checked out"
 
+      # The guard above read the commit this run was triggered on. A run held in
+      # the concurrency queue behind another seal starts after that seal has been
+      # pushed, but still checks out the older commit, so it finds the day
+      # unsealed. From 2026-12-17 such runs went on to seal, were refused by the
+      # write-once rule three times, and failed on days that were safely sealed.
+      # So the question is asked again on the refreshed checkout. An unusable
+      # file still fails the run here, as it does in the first check.
+      - name: Check again on the refreshed checkout
+        id: recheck
+        if: steps.guard.outputs.skip == 'false' && steps.wait.outputs.too_early != 'true'
+        env:
+          TARGET: ${{ steps.guard.outputs.target }}
+        run: |
+          set -o pipefail
+          python -m de_power_live.seal_guard "$TARGET" \
+              --predictions-dir predictions/v2 --ledger results/v2/ledger.jsonl \
+            | tee "$RUNNER_TEMP/recheck.out"
+          grep -E '^skip=(true|false)$' "$RUNNER_TEMP/recheck.out" >> "$GITHUB_OUTPUT"
+
       # Retried because the data sources drop connections now and then. A retry
       # cannot seal late, since predict refuses after gate closure, and cannot
       # seal twice, since seal() is write-once. The last error is kept so that a
@@ -157,7 +176,7 @@ jobs:
       # proceeds.
       - name: Seal tomorrow's forecast
         id: seal
-        if: steps.guard.outputs.skip == 'false' && steps.wait.outputs.too_early != 'true'
+        if: steps.guard.outputs.skip == 'false' && steps.wait.outputs.too_early != 'true' && steps.recheck.outputs.skip == 'false'
         run: |
           for attempt in 1 2 3; do
             if python -m de_power_live.v2.predict 2> "$RUNNER_TEMP/seal.err"; then

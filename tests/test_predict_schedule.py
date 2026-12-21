@@ -506,3 +506,147 @@ def test_the_last_cron_still_records_a_miss_before_the_gate(tmp_path):
     assert _run_miss(
         tmp_path, event="schedule", schedule=f"{last.group(1)} {last.group(2)} * * *", gate_open=True
     )
+
+
+# ---- A run queued behind another seal ---------------------------------------
+
+
+def _step(name: str) -> str:
+    workflow = _workflow()
+    block = workflow[workflow.index(f"      - name: {name}\n"):]
+    return re.split(r"\n      - |\n      # ", block, maxsplit=1)[0]
+
+
+def _step_script(name: str) -> str:
+    body = _step(name).split("run: |\n", 1)[1]
+    script = "\n".join(line[10:] for line in body.splitlines()) + "\n"
+    assert "${{" not in script
+    return script
+
+
+def _git(cwd: Path, *args: str) -> str:
+    import subprocess
+
+    return subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True, text=True).stdout
+
+
+def _queued_run(tmp_path: Path, sealed_meanwhile: str | None) -> tuple[int, str]:
+    """Replay a run that checked out main before another run pushed.
+
+    ``sealed_meanwhile`` is the content the other run pushed as the target
+    day's forecast, or None if it pushed nothing. Runs the workflow's own
+    refresh and recheck steps, and returns the recheck's exit code and output.
+    """
+    import os
+    import shutil
+    import subprocess
+
+    target = "2026-12-22"
+    predictions = "predictions/v2" if PREDICT_WORKFLOW.name == "predict-v2.yml" else "predictions"
+    remote, first, queued = (tmp_path / name for name in ("remote.git", "first", "queued"))
+    _git(tmp_path, "init", "-q", "--bare", str(remote))
+    _git(tmp_path, "clone", "-q", str(remote), str(first))
+    _git(first, "config", "user.name", "t")
+    _git(first, "config", "user.email", "t@example.invalid")
+    # The guard finds predictions/ relative to its own file, so the package
+    # has to live inside the checkout, as it does on the runner.
+    package = first / "src" / "de_power_live"
+    package.mkdir(parents=True)
+    for name in ("__init__.py", "seal_guard.py"):
+        shutil.copy(REPO_ROOT / "src" / "de_power_live" / name, package / name)
+    _git(first, "add", "-A")
+    _git(first, "commit", "-q", "-m", "init")
+    _git(first, "push", "-q", "origin", "HEAD")
+    _git(tmp_path, "clone", "-q", str(remote), str(queued))
+
+    if sealed_meanwhile is not None:
+        path = first / predictions / f"{target}.json"
+        path.parent.mkdir(parents=True)
+        path.write_text(sealed_meanwhile, encoding="utf-8")
+        _git(first, "add", "-A")
+        _git(first, "commit", "-q", "-m", "seal")
+        _git(first, "push", "-q", "origin", "HEAD")
+
+    fake = tmp_path / "bin"
+    fake.mkdir()
+    (fake / "python").symlink_to(sys.executable)
+    output = tmp_path / "out"
+    output.touch()
+    env = {
+        **os.environ,
+        "PATH": f"{fake}{os.pathsep}{os.environ['PATH']}",
+        "PYTHONPATH": str(queued / "src"),
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "RUNNER_TEMP": str(tmp_path),
+        "GITHUB_OUTPUT": str(output),
+        "TARGET": target,
+    }
+    code = 0
+    for name in ("Refresh the checkout after the wait", "Check again on the refreshed checkout"):
+        result = subprocess.run(
+            ["bash", "-e", "-c", _step_script(name)], cwd=queued, capture_output=True, text=True, env=env
+        )
+        code = result.returncode
+        if name.startswith("Refresh"):
+            assert code == 0 and "::warning::" not in result.stdout, result.stdout + result.stderr
+    return code, output.read_text(encoding="utf-8")
+
+
+def _valid_seal() -> str:
+    import json
+
+    return json.dumps(
+        {
+            "delivery_date_local": "2026-12-22",
+            "sealed_at_utc": "2026-12-21T06:40:00+00:00",
+            "auction_closes_utc": "2026-12-21T11:00:00+00:00",
+            "minutes_before_close": 260.0,
+            "model_version": "v",
+            "model_source_sha256": "0" * 64,
+            "n_hours": 1,
+            "predictions": [
+                {
+                    "hour_utc": "2026-12-21T23:00:00+00:00",
+                    "call_a_price_eur_mwh": 1.0,
+                    "call_b_prob_negative": 0.0,
+                }
+            ],
+        }
+    )
+
+
+def test_a_queued_run_steps_aside_once_the_day_is_sealed(tmp_path):
+    """From 2026-12-17 a run held behind the sealing run started from the older
+    commit, tried to seal the sealed day, and failed: two alarms a day."""
+    assert _queued_run(tmp_path, _valid_seal()) == (0, "skip=true\n")
+
+
+def test_a_queued_run_still_seals_an_unsealed_day(tmp_path):
+    """If the run ahead of it failed, the queued run is the retry."""
+    assert _queued_run(tmp_path, None) == (0, "skip=false\n")
+
+
+def test_a_queued_run_fails_on_an_unusable_seal(tmp_path):
+    code, output = _queued_run(tmp_path, '{"delivery_date_local": "2026-12-22"')
+    assert code != 0
+    assert output == ""
+
+
+def test_the_seal_step_obeys_the_second_check():
+    workflow = _workflow()
+    order = [
+        workflow.index(f"- name: {name}")
+        for name in (
+            "Refresh the checkout after the wait",
+            "Check again on the refreshed checkout",
+            "Seal tomorrow's forecast",
+        )
+    ]
+    assert order == sorted(order)
+    assert "id: recheck" in _step("Check again on the refreshed checkout")
+    assert "steps.recheck.outputs.skip == 'false'" in _step("Seal tomorrow's forecast").split("run:", 1)[0]
+    # The two checks must run under the same conditions as each other, or the
+    # seal step could wait on an answer that is never given.
+    condition = re.compile(r"^        if: (.+)$", re.MULTILINE)
+    refresh = condition.search(_step("Refresh the checkout after the wait")).group(1)
+    assert condition.search(_step("Check again on the refreshed checkout")).group(1) == refresh
