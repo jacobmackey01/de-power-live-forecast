@@ -207,9 +207,9 @@ def test_the_last_cron_is_never_too_early():
 
 
 def test_the_declared_last_cron_is_the_last_cron():
-    """LAST_SCHEDULED_CRON decides which run may record a miss before the gate.
+    """LAST_SCHEDULED_CRON selects the final cron for each workflow.
 
-    If it named a cron that is not in the schedule, no scheduled run would ever
+    In v1, if it named a cron outside the schedule, no scheduled run would ever
     match it, and a day on which every attempt failed before the gate would
     leave the record without a MISSED row. If it named an earlier cron, that
     run would write the day off while later attempts were still queued.
@@ -403,7 +403,7 @@ def test_the_workflow_reads_the_verdict_the_wait_actually_emits(capsys, monkeypa
         assert sum(1 for line in lines if verdict.fullmatch(line)) == 1, lines
 
 
-def test_only_a_final_attempt_records_a_miss_before_the_gate():
+def test_early_attempts_are_identified_by_schedule():
     """An early run that fails must leave the day to the runs behind it."""
     workflow = _workflow()
     assert '"$EVENT_SCHEDULE" != "$LAST_SCHEDULED_CRON"' in workflow
@@ -449,6 +449,8 @@ def _run_miss(tmp_path, *, event: str, schedule: str = "", final: str = "", gate
     import stat
     import subprocess
 
+    if PREDICT_WORKFLOW.name == "predict.yml" and not _gnu_date():
+        pytest.skip("v1 miss step uses GNU date")
     fake = tmp_path / "bin"
     fake.mkdir(exist_ok=True)
     stub = fake / "python"
@@ -462,6 +464,8 @@ def _run_miss(tmp_path, *, event: str, schedule: str = "", final: str = "", gate
         "EVENT_SCHEDULE": schedule,
         "FINAL_ATTEMPT": final,
         "RUN_ID": "1",
+        "TARGET": "2026-12-25",
+        "GATE": "4102444800" if gate_open else "1",
         "RUNNER_TEMP": str(tmp_path),
         "GITHUB_OUTPUT": str(tmp_path / "out"),
         "LAST_SCHEDULED_CRON": f"{last.group(1)} {last.group(2)} * * *",
@@ -473,20 +477,19 @@ def _run_miss(tmp_path, *, event: str, schedule: str = "", final: str = "", gate
     return "RECORDED" in result.stdout
 
 
-def test_the_miss_step_reads_final_attempt_through_env():
+def test_the_workflow_reads_final_attempt_through_env():
     workflow = _workflow()
     assert "FINAL_ATTEMPT: ${{ github.event.inputs.final_attempt }}" in workflow
     assert '[ "$FINAL_ATTEMPT" = "false" ]' in workflow
     assert "inputs.final_attempt }}\"" not in workflow
 
 
-@pytest.mark.skipif(not _gnu_date(), reason="the step uses GNU date, as the runner does")
 @pytest.mark.parametrize(
     "event,schedule,final,gate_open,recorded",
     [
         # The outside trigger's first dispatch leaves the day to its second.
         ("workflow_dispatch", "", "false", True, False),
-        # Its second dispatch, and any manual run, is final.
+        # Only v1 can finalise a miss on dispatch before the gate.
         ("workflow_dispatch", "", "true", True, True),
         ("workflow_dispatch", "", "", True, True),
         # After the gate, every run records the miss.
@@ -497,15 +500,17 @@ def test_the_miss_step_reads_final_attempt_through_env():
     ],
 )
 def test_who_records_a_miss(tmp_path, event, schedule, final, gate_open, recorded):
+    if gate_open and PREDICT_WORKFLOW.name == "predict-v2.yml":
+        recorded = False
     assert _run_miss(tmp_path, event=event, schedule=schedule, final=final, gate_open=gate_open) is recorded
 
 
-@pytest.mark.skipif(not _gnu_date(), reason="the step uses GNU date, as the runner does")
-def test_the_last_cron_still_records_a_miss_before_the_gate(tmp_path):
+def test_only_v1_last_cron_records_a_miss_before_the_gate(tmp_path):
     last = LAST_CRON_RE.search(_workflow())
-    assert _run_miss(
+    recorded = _run_miss(
         tmp_path, event="schedule", schedule=f"{last.group(1)} {last.group(2)} * * *", gate_open=True
     )
+    assert recorded is (PREDICT_WORKFLOW.name == "predict.yml")
 
 
 # ---- A run queued behind another seal ---------------------------------------

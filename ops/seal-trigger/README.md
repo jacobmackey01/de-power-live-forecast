@@ -14,9 +14,10 @@ The workflows decide everything else. Each run checks whether tomorrow still
 needs sealing, waits for its seal window (07:30 for v1, 07:40 for v2), and
 refuses to seal after the gate. A dispatch for a day that is already sealed
 does nothing. If the early run fails, it records no miss while the gate is
-open. The backup run retries, and a failure there is recorded as a miss, as
-it is for any manual run. The three GitHub crons stay in place as a further
-backup.
+open. The backup dispatch allows v1 to record a miss on failure. In v2,
+`final_attempt=true` enables extended retries for input failures. No v2
+prediction run records a miss before the auction closes. The three GitHub
+crons stay in place. See [seal timing](../../docs/seal-timing.md).
 
 Vercel does not retry a failed cron call, so the function retries each
 dispatch up to three times itself.

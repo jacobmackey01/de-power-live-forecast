@@ -138,6 +138,20 @@ runs wait for the same window, so the seal hour does not change. The first
 dispatch passes `final_attempt=false`, so a failure there records no miss
 while the backup dispatch can still retry.
 
+**V2 retries from 26 December 2026.** On 24 December the backup dispatch
+recorded a miss at 07:20 UTC after the price feed returned HTTP 503. The
+08:58 run saw the ledger entry and skipped the day. That miss stands.
+
+V2 now leaves the day open until noon in Berlin. The normal three attempts
+remain five minutes apart. If the input client still raises `InputError`,
+the last scheduled cron and dispatches with `final_attempt=true` continue
+at 15-minute intervals, shortening the last wait to aim for eight minutes
+before the gate. Retries stop if the job runs low on time. A failed run
+cannot retry over an existing file. The five-minute build buffer, push
+checks and 90-minute margin alarm still apply. If no run records a miss
+after closure, the scoring job reconciles it. The original error remains
+in the failed run log. V1 keeps its previous policy.
+
 **A second check after the refresh.** With the trigger in place, scheduled and
 dispatched runs often overlap. A run queued behind the sealing run starts from
 the commit it was triggered on, which is older than the seal. From 17 December

@@ -5,8 +5,8 @@ name: predict-v2
 #
 # The same shape as predict.yml, and for the same reasons, which are set out
 # there and in docs/seal-timing.md: three crons after local midnight, a wait
-# for a fixed local seal window, early runs that step aside, and a MISSED row
-# written before the gate only by the last cron or a manual run.
+# for a fixed local seal window and early runs that step aside. V2 never
+# records a miss before the gate, even on the backup dispatch.
 #
 # What differs:
 #
@@ -37,7 +37,7 @@ on:
         default: true
         type: boolean
       final_attempt:
-        description: "Record a miss if sealing fails while the gate is still open. The outside trigger's early dispatch passes false, so a later attempt can still retry"
+        description: "Keep retrying input outages after the first three attempts, within the publication window"
         required: false
         default: true
         type: boolean
@@ -61,8 +61,7 @@ env:
   # Longest sleep one job can afford: the timeout below, less setup, the seal
   # and its retries. A run further than this from the window steps aside.
   MAX_WAIT_MINUTES: "270"
-  # The cron whose run is the day's last scheduled attempt. Only that run (or a
-  # manual one) records a miss while the gate is still open.
+  # This cron and final dispatches can retry longer during an input outage.
   LAST_SCHEDULED_CRON: "22 2 * * *"
   GATE_LOCAL: "12:00"
   # A push must start with more than this long left before the gate. The
@@ -116,6 +115,10 @@ jobs:
         run: |
           set -o pipefail
           TARGET=$(TZ=Europe/Berlin date -d tomorrow +%Y-%m-%d)
+          GATE=$(TZ=Europe/Berlin date -d "$TARGET $GATE_LOCAL yesterday" +%s)
+          echo "gate=$GATE" >> "$GITHUB_OUTPUT"
+          # Leave 20 minutes of the job timeout for setup, final fetch and push.
+          echo "retry_until=$(( $(date +%s) + 280*60 ))" >> "$GITHUB_OUTPUT"
           echo "target=$TARGET" >> "$GITHUB_OUTPUT"
           python -m de_power_live.seal_guard "$TARGET" \
               --predictions-dir predictions/v2 --ledger results/v2/ledger.jsonl \
@@ -177,16 +180,53 @@ jobs:
       - name: Seal tomorrow's forecast
         id: seal
         if: steps.guard.outputs.skip == 'false' && steps.wait.outputs.too_early != 'true' && steps.recheck.outputs.skip == 'false'
+        env:
+          TARGET: ${{ steps.guard.outputs.target }}
+          GATE: ${{ steps.guard.outputs.gate }}
+          RETRY_UNTIL: ${{ steps.guard.outputs.retry_until }}
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_SCHEDULE: ${{ github.event.schedule }}
+          FINAL_ATTEMPT: ${{ github.event.inputs.final_attempt }}
         run: |
-          for attempt in 1 2 3; do
+          set -u
+          EARLY=false
+          if [ "$EVENT_NAME" = "schedule" ] && [ "$EVENT_SCHEDULE" != "$LAST_SCHEDULED_CRON" ]; then
+            EARLY=true
+          fi
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ "$FINAL_ATTEMPT" = "false" ]; then
+            EARLY=true
+          fi
+          attempt=0
+          while true; do
+            now=$(date +%s)
+            # The frozen predictor requires five minutes left when it finishes.
+            if (( now >= GATE - 300 || now >= RETRY_UNTIL )); then
+              if (( attempt == 0 )); then
+                echo "No time left for a safe V2 attempt" > "$RUNNER_TEMP/seal.err"
+              fi
+              break
+            fi
+            attempt=$((attempt + 1))
             if python -m de_power_live.v2.predict 2> "$RUNNER_TEMP/seal.err"; then
               exit 0
             fi
             cat "$RUNNER_TEMP/seal.err" >&2
-            if [ "$attempt" -lt 3 ]; then
-              echo "Attempt $attempt failed; retrying in 5 minutes."
-              sleep 300
+            # Never rebuild a file left behind by a failed process.
+            if [ -e "predictions/v2/$TARGET.json" ]; then exit 1; fi
+            delay=300
+            if (( attempt >= 3 )); then
+              if [ "$EARLY" = true ] || ! grep -q '^de_power_live.v2.inputs.InputError:' "$RUNNER_TEMP/seal.err"; then
+                break
+              fi
+              delay=900
             fi
+            now=$(date +%s)
+            # Aim for one last fetch with eight minutes left.
+            remaining=$((GATE - 480 - now))
+            if (( delay > remaining )); then delay=$remaining; fi
+            if (( delay <= 0 || now + delay >= RETRY_UNTIL )); then break; fi
+            echo "Attempt $attempt failed; retrying in $delay seconds."
+            sleep "$delay"
           done
           exit 1
 
@@ -206,35 +246,22 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
-      # A failed seal is final only when nothing can still retry it: the gate
-      # has closed, or this is the last cron of the day, or the run was
-      # dispatched as a final attempt (every manual run, unless it passes
-      # final_attempt=false). Otherwise the job still fails, loudly, but writes
-      # no MISSED row, and a later run finds the day unsealed and tries again.
-      # The outside trigger (ops/seal-trigger) dispatches twice a morning; its
-      # first dispatch passes final_attempt=false and its second does not.
-      # Event values reach bash through env, never through interpolation.
+      # A trigger cannot know whether another run will arrive. Only the
+      # auction deadline makes a missing forecast final. Scoring reconciles
+      # any day with no post-gate run.
       - name: Record a miss if sealing failed
         id: miss
         if: failure() && steps.seal.outcome == 'failure'
         env:
-          EVENT_NAME: ${{ github.event_name }}
-          EVENT_SCHEDULE: ${{ github.event.schedule }}
-          FINAL_ATTEMPT: ${{ github.event.inputs.final_attempt }}
+          TARGET: ${{ steps.guard.outputs.target }}
+          GATE: ${{ steps.guard.outputs.gate }}
           RUN_ID: ${{ github.run_id }}
         run: |
-          TARGET=$(TZ=Europe/Berlin date -d tomorrow +%Y-%m-%d)
-          GATE=$(TZ=Europe/Berlin date -d "today $GATE_LOCAL" +%s)
-          EARLY=false
-          if [ "$EVENT_NAME" = "schedule" ] && [ "$EVENT_SCHEDULE" != "$LAST_SCHEDULED_CRON" ]; then
-            EARLY=true
-          fi
-          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ "$FINAL_ATTEMPT" = "false" ]; then
-            EARLY=true
-          fi
-          if [ "$EARLY" = "true" ] && [ "$(date +%s)" -lt "$GATE" ]; then
-            echo "Sealing failed, but the gate is still open and a later run will retry."
-            echo "No MISSED row is written by this run."
+          set -u
+          now=$(date +%s)
+          if [ -z "$GATE" ] || [ -e "predictions/v2/$TARGET.json" ]; then exit 1; fi
+          if (( now < GATE )); then
+            echo "Gate still open. Leaving $TARGET available for another run."
             echo "recorded=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi

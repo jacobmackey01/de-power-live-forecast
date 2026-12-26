@@ -323,3 +323,79 @@ def test_the_audit_is_given_githubs_record_of_pushes():
     assert "GH_TOKEN: ${{ github.token }}" in step
     # Read-only: the job's token cannot write, and the fetch is a GET.
     assert "contents: read" in audit and "--method" not in step and "-X" not in step
+
+
+def _retry_step(tmp_path, *, final="true", event="workflow_dispatch", schedule="",
+                recover=0, error="de_power_live.v2.inputs.InputError: HTTP 503",
+                start=0, budget=16800, partial=False):
+    """Run the actual shell loop against a clock starting at 07:07 UTC."""
+    body = _read("predict-v2.yml").split("id: seal\n", 1)[1].split("run: |\n", 1)[1]
+    script = textwrap.dedent(body.split("      # Kept whatever", 1)[0])
+    clock = """
+    date() { echo "$now_fake"; }
+    sleep() { now_fake=$((now_fake + $1)); }
+    python() {
+        [ "$*" = "-m de_power_live.v2.predict" ] || exit 99
+        echo "$now_fake" >> attempts
+        if (( RECOVER > 0 && now_fake >= RECOVER )); then return 0; fi
+        if [ "$PARTIAL" = yes ]; then touch "predictions/v2/$TARGET.json"; fi
+        echo "$ERROR" >&2
+        return 1
+    }
+    """
+    (tmp_path / "predictions/v2").mkdir(parents=True)
+    env = dict(os.environ, TARGET="2026-12-25", GATE=str(233 * 60),
+               RETRY_UNTIL=str(budget), EVENT_NAME=event, EVENT_SCHEDULE=schedule,
+               LAST_SCHEDULED_CRON="22 2 * * *", FINAL_ATTEMPT=final,
+               RUNNER_TEMP=str(tmp_path), RECOVER=str(recover), now_fake=str(start),
+               ERROR=error, PARTIAL="yes" if partial else "no")
+    result = subprocess.run(["bash", "-e", "-c", clock + script], env=env,
+                            cwd=tmp_path, capture_output=True, text=True, timeout=5)
+    log = tmp_path / "attempts"
+    attempts = list(map(int, log.read_text().split())) if log.exists() else []
+    return result.returncode, attempts
+
+
+@pytest.mark.parametrize("event,schedule", [("workflow_dispatch", ""), ("schedule", "22 2 * * *")])
+def test_v2_recovers_after_two_hour_outage(tmp_path, event, schedule):
+    code, times = _retry_step(tmp_path, event=event, schedule=schedule, recover=7200)
+    assert code == 0
+    assert times[:4] == [0, 300, 600, 1500]
+    assert 7200 <= times[-1] < 8100
+    assert times[-2] < 7200
+
+
+@pytest.mark.parametrize("options,expected", [
+    ({"final": "false"}, [0, 300, 600]),
+    ({"event": "schedule", "schedule": "52 0 * * *"}, [0, 300, 600]),
+    ({"error": "SealError: invalid manifest"}, [0, 300, 600]),
+    ({"budget": 1400}, [0, 300, 600]),
+    ({"partial": True}, [0]),
+    ({"start": 228 * 60}, []),
+    ({"start": 234 * 60}, []),
+])
+def test_v2_retry_limits(tmp_path, options, expected):
+    assert _retry_step(tmp_path, **options) == (1, expected)
+
+
+def test_v2_persistent_outage_stops_before_publish_buffer(tmp_path):
+    code, times = _retry_step(tmp_path)
+    assert code == 1
+    assert max(times) == (233 - 8) * 60
+    assert len(times) == len(set(times))
+
+
+@pytest.mark.parametrize("day", ["2026-12-25", "2027-03-29", "2027-10-31"])
+def test_v2_retry_gate_matches_the_auditor(day):
+    from de_power_live.v2.audit import gate_utc
+
+    if subprocess.run(["date", "--version"], capture_output=True).returncode:
+        pytest.skip("workflow uses GNU date on Ubuntu")
+    workflow = _read("predict-v2.yml")
+    assignment = re.search(r"^ +GATE=\$\(TZ=.*$", workflow, re.M).group().strip()
+    local = re.search(r'GATE_LOCAL: "([^"]+)"', workflow).group(1)
+    result = subprocess.check_output(
+        ["bash", "-e", "-c", assignment + '\necho "$GATE"'],
+        env=dict(os.environ, TARGET=day, GATE_LOCAL=local), text=True,
+    )
+    assert int(result) == int(gate_utc(date.fromisoformat(day)).timestamp())
