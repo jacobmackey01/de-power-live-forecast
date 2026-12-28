@@ -2,9 +2,9 @@
 
 The evaluation window closed on 2026-10-31. The formal assessment against the pre-registered success criteria is in [FINAL_REPORT.md](FINAL_REPORT.md), written once every window day is scored or recorded missed.
 
-*Updated 2026-12-27T18:39:17+00:00*
+*Updated 2026-12-28T23:35:23+00:00*
 
-- Days scored: **129**
+- Days scored: **130**
 - Days missed: **16** (2026-08-28, 2026-08-29, 2026-08-30, 2026-08-31, 2026-09-01, 2026-09-02, 2026-09-03, 2026-09-04, 2026-10-25, 2026-11-28, 2026-12-02, 2026-12-03, 2026-12-04, 2026-12-11, 2026-12-12, 2026-12-13)
 
 ## Evaluation window (through 2026-10-31)
@@ -26,18 +26,19 @@ These days are not part of the evaluation above.
 
 | Call | Metric | Value |
 |---|---|---|
-| A | pooled MAE | 53.77 EUR/MWh |
-| A | pooled skill vs B1 (pre-registered metric) | +0.2845 |
+| A | pooled MAE | 53.16 EUR/MWh |
+| A | pooled skill vs B1 (pre-registered metric) | +0.2880 |
 | B | negative hours observed | 0 |
 | B | powered (needs 30) | not yet |
-| B | fallback (<10 EUR/MWh) hours | 5 |
-| C | empirical 80% coverage | 0.752 (nominal 0.800) |
-| C | empirical 50% coverage | 0.444 (nominal 0.500) |
+| B | fallback (<10 EUR/MWh) hours | 6 |
+| C | empirical 80% coverage | 0.749 (nominal 0.800) |
+| C | empirical 50% coverage | 0.440 (nominal 0.500) |
 
 ## Per-day
 
 | Delivery | Sealed (min before close) | MAE | B1 MAE | Skill | Cov80 | Neg hrs |
 |---|---|---|---|---|---|---|
+| 2026-12-26 | 269 | 23.67 | 50.65 | +0.533 | 0.62 | 0 |
 | 2026-12-25 | 269 | 13.95 | 26.59 | +0.475 | 1.00 | 0 |
 | 2026-12-24 | 269 | 34.03 | 90.85 | +0.625 | 0.67 | 0 |
 | 2026-12-23 | 269 | 14.04 | 28.39 | +0.505 | 0.96 | 0 |
