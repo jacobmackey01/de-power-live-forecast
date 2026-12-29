@@ -294,11 +294,12 @@ def test_predict_workflow_has_truthful_success_and_miss_release_paths():
         "if: always() && (steps.seal.outcome == 'success' || steps.figure.outcome == 'success')"
         in commit_block
     )
-    assert 'if [ "${{ steps.seal.outcome }}" = "success" ]; then' in commit_block
+    assert "SEAL_OUTCOME: ${{ steps.seal.outcome }}" in commit_block
+    assert 'if [ "$SEAL_OUTCOME" = "success" ]; then' in commit_block
     assert 'git commit -m "Seal forecast ' in commit_block
     assert 'git commit -m "Record missed forecast ' in commit_block
-    assert "No forecast was sealed before gate closure" in commit_block
-    assert "Sealed by scheduled run" in commit_block
+    assert "Run $RUN_ID recorded a miss in the ledger." in commit_block
+    assert "Built by run $RUN_ID." in commit_block
 
 
 def test_every_failure_path_step_carries_a_status_function():

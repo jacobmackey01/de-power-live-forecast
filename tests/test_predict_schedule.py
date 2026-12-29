@@ -436,21 +436,12 @@ def _miss_script() -> str:
     return script.replace("${{ github.run_id }}", "1")
 
 
-def _gnu_date() -> bool:
-    import subprocess
-
-    probe = subprocess.run(["date", "-d", "today 12:00", "+%s"], capture_output=True, text=True)
-    return probe.returncode == 0
-
-
 def _run_miss(tmp_path, *, event: str, schedule: str = "", final: str = "", gate_open: bool):
     """Run the step with a stand-in `python` that only reports being called."""
     import os
     import stat
     import subprocess
 
-    if PREDICT_WORKFLOW.name == "predict.yml" and not _gnu_date():
-        pytest.skip("v1 miss step uses GNU date")
     fake = tmp_path / "bin"
     fake.mkdir(exist_ok=True)
     stub = fake / "python"
@@ -469,8 +460,6 @@ def _run_miss(tmp_path, *, event: str, schedule: str = "", final: str = "", gate
         "RUNNER_TEMP": str(tmp_path),
         "GITHUB_OUTPUT": str(tmp_path / "out"),
         "LAST_SCHEDULED_CRON": f"{last.group(1)} {last.group(2)} * * *",
-        # Today's gate at 23:59 local is still open; at 00:00 it has closed.
-        "GATE_LOCAL": "23:59" if gate_open else "00:00",
     }
     result = subprocess.run(["bash", "-e", "-c", _miss_script()], capture_output=True, text=True, env=env)
     assert result.returncode == 0, result.stdout + result.stderr

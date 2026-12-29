@@ -49,11 +49,9 @@ name: predict
 # This buys reliability, not accuracy. It does not make any forecast better; it
 # makes it likelier that a forecast exists at all. See docs/seal-timing.md.
 #
-# predict.py independently refuses to seal after gate closure, so a badly
-# delayed run still fails loudly instead of writing a worthless late forecast.
-# Nothing here relaxes that guard, and nothing here can seal a second time:
-# seal() is write-once, and the guard step below refuses to run over a day that
-# is already sealed or already in the ledger.
+# predict.py checks the gate before fetching inputs. The commit step checks
+# again after prediction and around each push. Only the remote receipt time
+# establishes when a forecast became public.
 
 on:
   schedule:
@@ -91,6 +89,7 @@ env:
   # manual one) records a miss while the gate is still open.
   LAST_SCHEDULED_CRON: "12 2 * * *"
   GATE_LOCAL: "12:00"
+  PUSH_BUFFER_SECONDS: "120"
 
 jobs:
   seal:
@@ -118,6 +117,16 @@ jobs:
           set -o pipefail
           TARGET=$(TZ=Europe/Berlin date -d tomorrow +%Y-%m-%d)
           echo "target=$TARGET" >> "$GITHUB_OUTPUT"
+          # Noon on the previous Berlin calendar day, even across DST changes.
+          python - "$TARGET" "$GATE_LOCAL" >> "$GITHUB_OUTPUT" <<'PY'
+          from datetime import date, datetime, time, timedelta
+          from sys import argv
+          from zoneinfo import ZoneInfo
+
+          day = date.fromisoformat(argv[1]) - timedelta(days=1)
+          gate = datetime.combine(day, time.fromisoformat(argv[2]), ZoneInfo("Europe/Berlin"))
+          print(f"gate={int(gate.timestamp())}")
+          PY
           python -m de_power_live.seal_guard "$TARGET" \
             | tee "$RUNNER_TEMP/guard.out"
           grep -E '^skip=(true|false)$' "$RUNNER_TEMP/guard.out" >> "$GITHUB_OUTPUT"
@@ -168,9 +177,7 @@ jobs:
       # Retried because SMARD occasionally drops a connection without replying
       # (the 2026-10-27 score run died on exactly that), and smard.py cannot be
       # patched mid-window: it is inside the frozen model_source_sha256. Retrying
-      # here changes no model input. A retry cannot seal late, since predict.py
-      # still refuses after gate closure, and it cannot seal twice, since seal()
-      # is write-once and fails rather than overwrite an existing file.
+      # here changes no model input. seal() refuses to overwrite an existing file.
       #
       # Skipped when the wait step stepped aside as too early. A manual run with
       # skip_wait never runs the wait step, so its output is empty and this
@@ -202,12 +209,12 @@ jobs:
         id: miss
         if: failure() && steps.seal.outcome == 'failure'
         env:
+          TARGET: ${{ steps.guard.outputs.target }}
+          GATE: ${{ steps.guard.outputs.gate }}
           EVENT_NAME: ${{ github.event_name }}
           EVENT_SCHEDULE: ${{ github.event.schedule }}
           FINAL_ATTEMPT: ${{ github.event.inputs.final_attempt }}
         run: |
-          TARGET=$(TZ=Europe/Berlin date -d tomorrow +%Y-%m-%d)
-          GATE=$(TZ=Europe/Berlin date -d "today $GATE_LOCAL" +%s)
           EARLY=false
           if [ "$EVENT_NAME" = "schedule" ] && [ "$EVENT_SCHEDULE" != "$LAST_SCHEDULED_CRON" ]; then
             EARLY=true
@@ -232,28 +239,49 @@ jobs:
 
       - name: Commit
         if: always() && (steps.seal.outcome == 'success' || steps.figure.outcome == 'success')
+        env:
+          TARGET: ${{ steps.guard.outputs.target }}
+          GATE: ${{ steps.guard.outputs.gate }}
+          SEAL_OUTCOME: ${{ steps.seal.outcome }}
+          RUN_ID: ${{ github.run_id }}
         run: |
+          set -eu
+          check_publish_window() {
+            if [ "$SEAL_OUTCOME" = "success" ]; then
+              now=$(date +%s)
+              if (( now + PUSH_BUFFER_SECONDS >= GATE )); then
+                echo "::error::Too little time to publish $TARGET safely. After the gate, check main and use record-miss.yml if absent."
+                exit 1
+              fi
+            fi
+          }
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if [ -z "$(git status --porcelain predictions results)" ]; then
-            echo "nothing to commit"
-            exit 0
-          fi
-          git add predictions results
-          if [ "${{ steps.seal.outcome }}" = "success" ]; then
-            git commit -m "Seal forecast $(TZ=Europe/Berlin date -d tomorrow +%Y-%m-%d)
+          if [ "$SEAL_OUTCOME" = "success" ]; then
+            git add -- "predictions/${TARGET}.json"
+            check_publish_window
+            git commit -m "Seal forecast $TARGET
 
-            Sealed by scheduled run ${{ github.run_id }} before gate closure."
+            Built by run $RUN_ID."
           else
-            git commit -m "Record missed forecast $(TZ=Europe/Berlin date -d tomorrow +%Y-%m-%d)
+            git add -- results
+            git commit -m "Record missed forecast $TARGET
 
-            No forecast was sealed before gate closure; the MISSED ledger record is authoritative."
+            Run $RUN_ID recorded a miss in the ledger."
           fi
           # Other jobs write to main too (score, and the other model's seal).
           # A rejected push is rebased and retried rather than lost: the files
           # this job writes are touched by no other job.
           for attempt in 1 2 3 4; do
+            check_publish_window
             if git push; then
+              if [ "$SEAL_OUTCOME" = "success" ]; then
+                now=$(date +%s)
+                if (( now >= GATE )); then
+                  echo "::error::Push for $TARGET returned at or after the gate. Verify the GitHub receipt time for $(git rev-parse HEAD)."
+                  exit 1
+                fi
+              fi
               exit 0
             fi
             echo "Push rejected; rebasing onto the latest main and retrying."
