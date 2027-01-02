@@ -1,0 +1,1205 @@
+{
+  "schema_version": 1,
+  "bidding_zone": "DE-LU",
+  "delivery_date_local": "2027-01-03",
+  "n_hours": 24,
+  "dst_note": "standard 24-hour day",
+  "sealed_at_utc": "2027-01-02T06:30:50.731418+00:00",
+  "auction_closes_utc": "2027-01-02T11:00:00+00:00",
+  "minutes_before_close": 269.2,
+  "model_version": "v1",
+  "model_source_sha256": "7acbc7bddc52afaed2da1c1ff6b639aa50cd240f77b6bd211373b94e45ba48df",
+  "model_trained_at_utc": "2026-08-01T09:27:38.709676+00:00",
+  "information_cutoff_utc": "2027-01-02T06:30:50.656908+00:00",
+  "leakage_check": {
+    "cutoff_utc": "2027-01-02T06:30:50.656908+00:00",
+    "latest_price_lag_utc": "2027-01-02T22:00:00+00:00",
+    "latest_price_lag_delivery_day": "2027-01-02",
+    "cutoff_local_day": "2027-01-02",
+    "latest_price_used_utc": "2027-01-01T22:00:00+00:00",
+    "latest_actual_used_utc": "2027-01-02T06:00:00+00:00",
+    "actuals_after_cutoff_present_but_unused": true,
+    "n_target_hours": 24,
+    "ok": true
+  },
+  "identity_check": {
+    "checked_at_utc": "2027-01-02T06:30:49.801665+00:00",
+    "renewables_identity": {
+      "max_abs_error_mw": 0.010000000009313226,
+      "n_compared": 1272,
+      "ok": true
+    },
+    "residual_load_identity": {
+      "max_abs_error_mw": 0.010000000009313226,
+      "n_compared": 1272,
+      "ok": true
+    },
+    "all_ok": true
+  },
+  "weather_coverage": {
+    "sites_requested": 8,
+    "sites_returned": 8,
+    "sites_failed": {},
+    "wind_weight_covered": 1.0,
+    "solar_weight_covered": 1.0,
+    "load_weight_covered": 1.0,
+    "n_hours": 72,
+    "first_hour_utc": "2027-01-02T00:00:00+00:00",
+    "last_hour_utc": "2027-01-04T23:00:00+00:00"
+  },
+  "predictions": [
+    {
+      "hour_utc": "2027-01-02T23:00:00+00:00",
+      "hour_local": "2027-01-03T00:00:00+01:00",
+      "call_a_price_eur_mwh": 80.322,
+      "call_b_prob_negative": 0.00268,
+      "call_c_quantiles": {
+        "0.1": 42.159,
+        "0.25": 63.809,
+        "0.5": 73.023,
+        "0.75": 97.057,
+        "0.9": 111.253
+      },
+      "call_c_interval_50": [
+        63.809,
+        97.057
+      ],
+      "call_c_interval_80": [
+        42.159,
+        111.253
+      ]
+    },
+    {
+      "hour_utc": "2027-01-03T00:00:00+00:00",
+      "hour_local": "2027-01-03T01:00:00+01:00",
+      "call_a_price_eur_mwh": 73.337,
+      "call_b_prob_negative": 0.00314,
+      "call_c_quantiles": {
+        "0.1": 42.276,
+        "0.25": 63.234,
+        "0.5": 72.621,
+        "0.75": 91.224,
+        "0.9": 111.362
+      },
+      "call_c_interval_50": [
+        63.234,
+        91.224
+      ],
+      "call_c_interval_80": [
+        42.276,
+        111.362
+      ]
+    },
+    {
+      "hour_utc": "2027-01-03T01:00:00+00:00",
+      "hour_local": "2027-01-03T02:00:00+01:00",
+      "call_a_price_eur_mwh": 53.873,
+      "call_b_prob_negative": 0.00823,
+      "call_c_quantiles": {
+        "0.1": 30.138,
+        "0.25": 52.481,
+        "0.5": 66.979,
+        "0.75": 83.159,
+        "0.9": 104.169
+      },
+      "call_c_interval_50": [
+        52.481,
+        83.159
+      ],
+      "call_c_interval_80": [
+        30.138,
+        104.169
+      ]
+    },
+    {
+      "hour_utc": "2027-01-03T02:00:00+00:00",
+      "hour_local": "2027-01-03T03:00:00+01:00",
+      "call_a_price_eur_mwh": 59.13,
+      "call_b_prob_negative": 0.00973,
+      "call_c_quantiles": {
+        "0.1": 33.832,
+        "0.25": 53.97,
+        "0.5": 62.643,
+        "0.75": 79.77,
+        "0.9": 101.179
+      },
+      "call_c_interval_50": [
+        53.97,
+        79.77
+      ],
+      "call_c_interval_80": [
+        33.832,
+        101.179
+      ]
+    },
+    {
+      "hour_utc": "2027-01-03T03:00:00+00:00",
+      "hour_local": "2027-01-03T04:00:00+01:00",
+      "call_a_price_eur_mwh": 60.368,
+      "call_b_prob_negative": 0.00942,
+      "call_c_quantiles": {
+        "0.1": 35.732,
+        "0.25": 51.324,
+        "0.5": 62.252,
+        "0.75": 87.802,
+        "0.9": 105.426
+      },
+      "call_c_interval_50": [
+        51.324,
+        87.802
+      ],
+      "call_c_interval_80": [
+        35.732,
+        105.426
+      ]
+    },
+    {
+      "hour_utc": "2027-01-03T04:00:00+00:00",
+      "hour_local": "2027-01-03T05:00:00+01:00",
+      "call_a_price_eur_mwh": 57.669,
+      "call_b_prob_negative": 0.00822,
+      "call_c_quantiles": {
+        "0.1": 34.963,
+        "0.25": 53.482,
+        "0.5": 64.974,
+        "0.75": 86.693,
+        "0.9": 105.968
+      },
+      "call_c_interval_50": [
+        53.482,
+        86.693
+      ],
+      "call_c_interval_80": [
+        34.963,
+        105.968
+      ]
+    },
+    {
+      "hour_utc": "2027-01-03T05:00:00+00:00",
+      "hour_local": "2027-01-03T06:00:00+01:00",
+      "call_a_price_eur_mwh": 61.403,
+      "call_b_prob_negative": 0.00719,
+      "call_c_quantiles": {
+        "0.1": 32.555,
+        "0.25": 56.196,
+        "0.5": 66.5,
+        "0.75": 81.667,
+        "0.9": 106.261
+      },
+      "call_c_interval_50": [
+        56.196,
+        81.667
+      ],
+      "call_c_interval_80": [
+        32.555,
+        106.261
+      ]
+    },
+    {
+      "hour_utc": "2027-01-03T06:00:00+00:00",
+      "hour_local": "2027-01-03T07:00:00+01:00",
+      "call_a_price_eur_mwh": 67.218,
+      "call_b_prob_negative": 0.00606,
+      "call_c_quantiles": {
+        "0.1": 44.145,
+        "0.25": 62.256,
+        "0.5": 67.819,
+        "0.75": 89.42,
+        "0.9": 104.043
+      },
+      "call_c_interval_50": [
+        62.256,
+        89.42
+      ],
+      "call_c_interval_80": [
+        44.145,
+        104.043
+      ]
+    },
+    {
+      "hour_utc": "2027-01-03T07:00:00+00:00",
+      "hour_local": "2027-01-03T08:00:00+01:00",
+      "call_a_price_eur_mwh": 82.359,
+      "call_b_prob_negative": 0.00505,
+      "call_c_quantiles": {
+        "0.1": 60.827,
+        "0.25": 76.079,
+        "0.5": 83.976,
+        "0.75": 101.352,
+        "0.9": 113.836
+      },
+      "call_c_interval_50": [
+        76.079,
+        101.352
+      ],
+      "call_c_interval_80": [
+        60.827,
+        113.836
+      ]
+    },
+    {
+      "hour_utc": "2027-01-03T08:00:00+00:00",
+      "hour_local": "2027-01-03T09:00:00+01:00",
+      "call_a_price_eur_mwh": 101.344,
+      "call_b_prob_negative": 0.003,
+      "call_c_quantiles": {
+        "0.1": 66.542,
+        "0.25": 85.586,
+        "0.5": 100.975,
+        "0.75": 117.821,
+        "0.9": 125.225
+      },
+      "call_c_interval_50": [
+        85.586,
+        117.821
+      ],
+      "call_c_interval_80": [
+        66.542,
+        125.225
+      ]
+    },
+    {
+      "hour_utc": "2027-01-03T09:00:00+00:00",
+      "hour_local": "2027-01-03T10:00:00+01:00",
+      "call_a_price_eur_mwh": 105.883,
+      "call_b_prob_negative": 0.00152,
+      "call_c_quantiles": {
+        "0.1": 66.396,
+        "0.25": 88.669,
+        "0.5": 102.298,
+        "0.75": 115.953,
+        "0.9": 124.448
+      },
+      "call_c_interval_50": [
+        88.669,
+        115.953
+      ],
+      "call_c_interval_80": [
+        66.396,
+        124.448
+      ]
+    },
+    {
+      "hour_utc": "2027-01-03T10:00:00+00:00",
+      "hour_local": "2027-01-03T11:00:00+01:00",
+      "call_a_price_eur_mwh": 111.432,
+      "call_b_prob_negative": 0.00153,
+      "call_c_quantiles": {
+        "0.1": 75.102,
+        "0.25": 90.901,
+        "0.5": 106.79,
+        "0.75": 123.391,
+        "0.9": 146.179
+      },
+      "call_c_interval_50": [
+        90.901,
+        123.391
+      ],
+      "call_c_interval_80": [
+        75.102,
+        146.179
+      ]
+    },
+    {
+      "hour_utc": "2027-01-03T11:00:00+00:00",
+      "hour_local": "2027-01-03T12:00:00+01:00",
+      "call_a_price_eur_mwh": 107.868,
+      "call_b_prob_negative": 0.00094,
+      "call_c_quantiles": {
+        "0.1": 76.246,
+        "0.25": 95.334,
+        "0.5": 104.54,
+        "0.75": 121.654,
+        "0.9": 131.48
+      },
+      "call_c_interval_50": [
+        95.334,
+        121.654
+      ],
+      "call_c_interval_80": [
+        76.246,
+        131.48
+      ]
+    },
+    {
+      "hour_utc": "2027-01-03T12:00:00+00:00",
+      "hour_local": "2027-01-03T13:00:00+01:00",
+      "call_a_price_eur_mwh": 105.657,
+      "call_b_prob_negative": 0.00109,
+      "call_c_quantiles": {
+        "0.1": 76.836,
+        "0.25": 93.108,
+        "0.5": 104.332,
+        "0.75": 124.397,
+        "0.9": 131.217
+      },
+      "call_c_interval_50": [
+        93.108,
+        124.397
+      ],
+      "call_c_interval_80": [
+        76.836,
+        131.217
+      ]
+    },
+    {
+      "hour_utc": "2027-01-03T13:00:00+00:00",
+      "hour_local": "2027-01-03T14:00:00+01:00",
+      "call_a_price_eur_mwh": 111.431,
+      "call_b_prob_negative": 0.00048,
+      "call_c_quantiles": {
+        "0.1": 79.795,
+        "0.25": 99.341,
+        "0.5": 107.854,
+        "0.75": 127.066,
+        "0.9": 147.759
+      },
+      "call_c_interval_50": [
+        99.341,
+        127.066
+      ],
+      "call_c_interval_80": [
+        79.795,
+        147.759
+      ]
+    },
+    {
+      "hour_utc": "2027-01-03T14:00:00+00:00",
+      "hour_local": "2027-01-03T15:00:00+01:00",
+      "call_a_price_eur_mwh": 123.472,
+      "call_b_prob_negative": 8e-05,
+      "call_c_quantiles": {
+        "0.1": 90.619,
+        "0.25": 110.558,
+        "0.5": 120.893,
+        "0.75": 143.593,
+        "0.9": 184.392
+      },
+      "call_c_interval_50": [
+        110.558,
+        143.593
+      ],
+      "call_c_interval_80": [
+        90.619,
+        184.392
+      ]
+    },
+    {
+      "hour_utc": "2027-01-03T15:00:00+00:00",
+      "hour_local": "2027-01-03T16:00:00+01:00",
+      "call_a_price_eur_mwh": 123.454,
+      "call_b_prob_negative": 7e-05,
+      "call_c_quantiles": {
+        "0.1": 90.442,
+        "0.25": 113.997,
+        "0.5": 125.395,
+        "0.75": 151.126,
+        "0.9": 174.373
+      },
+      "call_c_interval_50": [
+        113.997,
+        151.126
+      ],
+      "call_c_interval_80": [
+        90.442,
+        174.373
+      ]
+    },
+    {
+      "hour_utc": "2027-01-03T16:00:00+00:00",
+      "hour_local": "2027-01-03T17:00:00+01:00",
+      "call_a_price_eur_mwh": 124.194,
+      "call_b_prob_negative": 6e-05,
+      "call_c_quantiles": {
+        "0.1": 91.275,
+        "0.25": 114.765,
+        "0.5": 124.931,
+        "0.75": 151.238,
+        "0.9": 172.973
+      },
+      "call_c_interval_50": [
+        114.765,
+        151.238
+      ],
+      "call_c_interval_80": [
+        91.275,
+        172.973
+      ]
+    },
+    {
+      "hour_utc": "2027-01-03T17:00:00+00:00",
+      "hour_local": "2027-01-03T18:00:00+01:00",
+      "call_a_price_eur_mwh": 131.057,
+      "call_b_prob_negative": 5e-05,
+      "call_c_quantiles": {
+        "0.1": 87.133,
+        "0.25": 114.19,
+        "0.5": 118.753,
+        "0.75": 143.671,
+        "0.9": 164.489
+      },
+      "call_c_interval_50": [
+        114.19,
+        143.671
+      ],
+      "call_c_interval_80": [
+        87.133,
+        164.489
+      ]
+    },
+    {
+      "hour_utc": "2027-01-03T18:00:00+00:00",
+      "hour_local": "2027-01-03T19:00:00+01:00",
+      "call_a_price_eur_mwh": 115.153,
+      "call_b_prob_negative": 5e-05,
+      "call_c_quantiles": {
+        "0.1": 82.559,
+        "0.25": 108.016,
+        "0.5": 111.587,
+        "0.75": 137.817,
+        "0.9": 146.27
+      },
+      "call_c_interval_50": [
+        108.016,
+        137.817
+      ],
+      "call_c_interval_80": [
+        82.559,
+        146.27
+      ]
+    },
+    {
+      "hour_utc": "2027-01-03T19:00:00+00:00",
+      "hour_local": "2027-01-03T20:00:00+01:00",
+      "call_a_price_eur_mwh": 111.416,
+      "call_b_prob_negative": 9e-05,
+      "call_c_quantiles": {
+        "0.1": 76.014,
+        "0.25": 98.473,
+        "0.5": 105.639,
+        "0.75": 131.1,
+        "0.9": 137.301
+      },
+      "call_c_interval_50": [
+        98.473,
+        131.1
+      ],
+      "call_c_interval_80": [
+        76.014,
+        137.301
+      ]
+    },
+    {
+      "hour_utc": "2027-01-03T20:00:00+00:00",
+      "hour_local": "2027-01-03T21:00:00+01:00",
+      "call_a_price_eur_mwh": 100.2,
+      "call_b_prob_negative": 0.00024,
+      "call_c_quantiles": {
+        "0.1": 72.544,
+        "0.25": 90.784,
+        "0.5": 100.94,
+        "0.75": 121.844,
+        "0.9": 127.382
+      },
+      "call_c_interval_50": [
+        90.784,
+        121.844
+      ],
+      "call_c_interval_80": [
+        72.544,
+        127.382
+      ]
+    },
+    {
+      "hour_utc": "2027-01-03T21:00:00+00:00",
+      "hour_local": "2027-01-03T22:00:00+01:00",
+      "call_a_price_eur_mwh": 102.59,
+      "call_b_prob_negative": 0.00025,
+      "call_c_quantiles": {
+        "0.1": 72.163,
+        "0.25": 94.442,
+        "0.5": 104.085,
+        "0.75": 108.259,
+        "0.9": 126.32
+      },
+      "call_c_interval_50": [
+        94.442,
+        108.259
+      ],
+      "call_c_interval_80": [
+        72.163,
+        126.32
+      ]
+    },
+    {
+      "hour_utc": "2027-01-03T22:00:00+00:00",
+      "hour_local": "2027-01-03T23:00:00+01:00",
+      "call_a_price_eur_mwh": 87.025,
+      "call_b_prob_negative": 0.00039,
+      "call_c_quantiles": {
+        "0.1": 55.979,
+        "0.25": 74.912,
+        "0.5": 82.669,
+        "0.75": 100.073,
+        "0.9": 112.585
+      },
+      "call_c_interval_50": [
+        74.912,
+        100.073
+      ],
+      "call_c_interval_80": [
+        55.979,
+        112.585
+      ]
+    }
+  ],
+  "input_provenance": {
+    "smard": [
+      {
+        "url": "https://www.smard.de/app/chart_data/4169/DE/index_hour.json",
+        "sha256": "fc3c269311c4600741ad5d1b6c4b9d44333dc80b3e628ef9c22bd4b8dc334afd",
+        "n_bytes": 6050,
+        "fetched_at_utc": "2027-01-02T06:30:03.298592+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/4169/DE/4169_DE_hour_1794178800000.json",
+        "sha256": "07461b49f3f751570b6f21c26f93b9a45b8aa195612f0cf511b9b76300e3490b",
+        "n_bytes": 3903,
+        "fetched_at_utc": "2027-01-02T06:30:03.888490+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/4169/DE/4169_DE_hour_1794783600000.json",
+        "sha256": "9eb65bc088a7a5c15056d0b15442572fb5d33d7be5117a5310a88a50a58bb57e",
+        "n_bytes": 3894,
+        "fetched_at_utc": "2027-01-02T06:30:04.570487+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/4169/DE/4169_DE_hour_1795388400000.json",
+        "sha256": "ce3fe5a765415edad7f491f411f06320adeebaf1f4726ab4790a003bd586ef60",
+        "n_bytes": 3907,
+        "fetched_at_utc": "2027-01-02T06:30:05.181561+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/4169/DE/4169_DE_hour_1795993200000.json",
+        "sha256": "589838706f7b959901e6f54f4878804fbc97c32b263d8ff2872cf5a681c610b3",
+        "n_bytes": 3902,
+        "fetched_at_utc": "2027-01-02T06:30:05.568168+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/4169/DE/4169_DE_hour_1796598000000.json",
+        "sha256": "c36ffe06505875efe2bddf1c94d8c188c9f512d62b5c79767a62d7883c01edb3",
+        "n_bytes": 3903,
+        "fetched_at_utc": "2027-01-02T06:30:06.096750+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/4169/DE/4169_DE_hour_1797202800000.json",
+        "sha256": "99048733c65421c7928b28bbdc1b2cd7d4072ce69002f2d6692aa930a211a308",
+        "n_bytes": 3910,
+        "fetched_at_utc": "2027-01-02T06:30:06.772400+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/4169/DE/4169_DE_hour_1797807600000.json",
+        "sha256": "5d33c4fe854bdae02174b62169b4b65b91335e6e25fcb370bd909f66123d307c",
+        "n_bytes": 3826,
+        "fetched_at_utc": "2027-01-02T06:30:07.460116+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/4169/DE/4169_DE_hour_1798412400000.json",
+        "sha256": "3438b611989c5db5a47d8d6274648b7f7ad2eefda86d3caee2e4c3607da6c7d6",
+        "n_bytes": 3682,
+        "fetched_at_utc": "2027-01-02T06:30:08.132154+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/410/DE/index_hour.json",
+        "sha256": "132666deac29569cdbc46d18f2706a81947681b373ed4391be8e76dc0d57dc93",
+        "n_bytes": 8794,
+        "fetched_at_utc": "2027-01-02T06:30:08.765267+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/410/DE/410_DE_hour_1794178800000.json",
+        "sha256": "4f339c077d7c552b9daf1b62f38119ae12823a56a9282dc2523e883eec08fc5b",
+        "n_bytes": 4248,
+        "fetched_at_utc": "2027-01-02T06:30:09.435874+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/410/DE/410_DE_hour_1794783600000.json",
+        "sha256": "b141ab9dd3abc44afd47659575b939c6a4198f90670add3722195236ba66c879",
+        "n_bytes": 4249,
+        "fetched_at_utc": "2027-01-02T06:30:10.039950+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/410/DE/410_DE_hour_1795388400000.json",
+        "sha256": "5b486d311921b654e476a7b950b87901d822b0a3895aa112461eec7f2fe0c250",
+        "n_bytes": 4244,
+        "fetched_at_utc": "2027-01-02T06:30:10.560936+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/410/DE/410_DE_hour_1795993200000.json",
+        "sha256": "16df8c0ab9b503595decadd509a7d7f57f9e9ffcb6c61011962d706d2d12862c",
+        "n_bytes": 4247,
+        "fetched_at_utc": "2027-01-02T06:30:10.939891+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/410/DE/410_DE_hour_1796598000000.json",
+        "sha256": "e2a02e4c2a4d471a2c8898e0f91aad297fabba738fcd95e0ddf5af7676069ced",
+        "n_bytes": 4242,
+        "fetched_at_utc": "2027-01-02T06:30:11.603136+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/410/DE/410_DE_hour_1797202800000.json",
+        "sha256": "3da49c458b6ffa53db41ea4ba329a69894f8691540c87572f1be9e333cd5f385",
+        "n_bytes": 4253,
+        "fetched_at_utc": "2027-01-02T06:30:11.992123+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/410/DE/410_DE_hour_1797807600000.json",
+        "sha256": "12832146db5ec5d925281ee8af2a97ca65c9c7bd4d0fb540fe2ba79b62bedbc3",
+        "n_bytes": 4249,
+        "fetched_at_utc": "2027-01-02T06:30:12.391561+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/410/DE/410_DE_hour_1798412400000.json",
+        "sha256": "7c33b2130643c2653a3513ce4d3bf3209e90cf2c84fce75b60e9f8849ac22c94",
+        "n_bytes": 3888,
+        "fetched_at_utc": "2027-01-02T06:30:13.168024+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/4067/DE/index_hour.json",
+        "sha256": "da948d4da5f1467e752341dc0f3ed64e8d2a5bed22751928a41d45727aa8178a",
+        "n_bytes": 8780,
+        "fetched_at_utc": "2027-01-02T06:30:13.574932+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/4067/DE/4067_DE_hour_1793574000000.json",
+        "sha256": "4f73edff18b00419ece6558e6d3ad16ecaadd166f8ff90ac3c941161864d2aec",
+        "n_bytes": 4152,
+        "fetched_at_utc": "2027-01-02T06:30:13.978361+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/4067/DE/4067_DE_hour_1794178800000.json",
+        "sha256": "3898fb676795533a5bda9c1242df5e31b5aafb343739c22e5f7e44ede57fba2e",
+        "n_bytes": 4157,
+        "fetched_at_utc": "2027-01-02T06:30:14.687032+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/4067/DE/4067_DE_hour_1794783600000.json",
+        "sha256": "96d500a164347bebd500e269493279b06be196dea20cb38f73d0ef610aefe7b3",
+        "n_bytes": 4236,
+        "fetched_at_utc": "2027-01-02T06:30:15.297229+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/4067/DE/4067_DE_hour_1795388400000.json",
+        "sha256": "8fd6a32ce25f87d0027460228216b27fc4a630b6f2b6194bb51530f2da6048bf",
+        "n_bytes": 4196,
+        "fetched_at_utc": "2027-01-02T06:30:15.916647+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/4067/DE/4067_DE_hour_1795993200000.json",
+        "sha256": "741fced85f9883ea120e4dc263bedb6b0db9311c14744ac2e65f973f7b0976f2",
+        "n_bytes": 4094,
+        "fetched_at_utc": "2027-01-02T06:30:16.315394+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/4067/DE/4067_DE_hour_1796598000000.json",
+        "sha256": "e1b579609b89891aa2131e5e6a6cc257a771cde9098c854cf11c67fa05464cb6",
+        "n_bytes": 4215,
+        "fetched_at_utc": "2027-01-02T06:30:16.709406+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/4067/DE/4067_DE_hour_1797202800000.json",
+        "sha256": "e229f87d0d230652987916a095d90c28a5957788ea862e42a9dbca82bfb33420",
+        "n_bytes": 4222,
+        "fetched_at_utc": "2027-01-02T06:30:17.109973+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/4067/DE/4067_DE_hour_1797807600000.json",
+        "sha256": "29bae49ff8e6986f317f974dcf4a15b78c8581273fcc8e293fa1297ba8dd5e36",
+        "n_bytes": 4154,
+        "fetched_at_utc": "2027-01-02T06:30:17.610588+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/1225/DE/index_hour.json",
+        "sha256": "da948d4da5f1467e752341dc0f3ed64e8d2a5bed22751928a41d45727aa8178a",
+        "n_bytes": 8780,
+        "fetched_at_utc": "2027-01-02T06:30:18.283984+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/1225/DE/1225_DE_hour_1793574000000.json",
+        "sha256": "07b35b74122a065c3dfa3047d0d55674e5036ed928a7cc3299a29420c95c7895",
+        "n_bytes": 4069,
+        "fetched_at_utc": "2027-01-02T06:30:18.675885+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/1225/DE/1225_DE_hour_1794178800000.json",
+        "sha256": "1f4b109836c322891487964320fa82fb1f9a16067889a2692a6685d8dfbd1337",
+        "n_bytes": 4031,
+        "fetched_at_utc": "2027-01-02T06:30:19.063794+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/1225/DE/1225_DE_hour_1794783600000.json",
+        "sha256": "8d2e035aafab37aeb637538d619faa416268695ac2af064ba7a028c6a11aedb7",
+        "n_bytes": 4069,
+        "fetched_at_utc": "2027-01-02T06:30:19.914946+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/1225/DE/1225_DE_hour_1795388400000.json",
+        "sha256": "051c0700af07c5fb141492746a258596950eb7b2c35d8020352901b6604fc7e1",
+        "n_bytes": 4063,
+        "fetched_at_utc": "2027-01-02T06:30:20.603726+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/1225/DE/1225_DE_hour_1795993200000.json",
+        "sha256": "a62d70ec0bc19c61626617d8356b4fd9619daa143a02e708532834143cea99b5",
+        "n_bytes": 3997,
+        "fetched_at_utc": "2027-01-02T06:30:20.982499+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/1225/DE/1225_DE_hour_1796598000000.json",
+        "sha256": "ae74edbc60e53dc31be182f9059f4ad5390a64fe945ca91532c4dfa57ea6e1a6",
+        "n_bytes": 4057,
+        "fetched_at_utc": "2027-01-02T06:30:21.372505+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/1225/DE/1225_DE_hour_1797202800000.json",
+        "sha256": "0e3bc834643fe054eac0a335baf3fc4ec31ece8b7d0c2d94febd2952032efa79",
+        "n_bytes": 4062,
+        "fetched_at_utc": "2027-01-02T06:30:21.751141+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/1225/DE/1225_DE_hour_1797807600000.json",
+        "sha256": "e4214f7bb4283d2b7afaa10373e86feabfd972c57424d9a643070d671b13c0fe",
+        "n_bytes": 4044,
+        "fetched_at_utc": "2027-01-02T06:30:22.144269+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/4068/DE/index_hour.json",
+        "sha256": "da948d4da5f1467e752341dc0f3ed64e8d2a5bed22751928a41d45727aa8178a",
+        "n_bytes": 8780,
+        "fetched_at_utc": "2027-01-02T06:30:22.532957+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/4068/DE/4068_DE_hour_1793574000000.json",
+        "sha256": "ddb81635a637538a198c82eaa6c3d868a97caa9e112dfd3c1ec0ae4bcc9d0caa",
+        "n_bytes": 3733,
+        "fetched_at_utc": "2027-01-02T06:30:22.924518+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/4068/DE/4068_DE_hour_1794178800000.json",
+        "sha256": "ab4ae78c6cc4b19aca6b218322bde2480925bcecdbe06379d76fa795915a6257",
+        "n_bytes": 3712,
+        "fetched_at_utc": "2027-01-02T06:30:23.301784+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/4068/DE/4068_DE_hour_1794783600000.json",
+        "sha256": "dca536eea947dc86987cf3ef557c181284518429c2d24ddba2504df591c734f9",
+        "n_bytes": 3691,
+        "fetched_at_utc": "2027-01-02T06:30:23.695530+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/4068/DE/4068_DE_hour_1795388400000.json",
+        "sha256": "ec1fe4ea16c039c8e8be6d3c0a58c687b2512d8efe13a4f191ce13cc0b1643ab",
+        "n_bytes": 3693,
+        "fetched_at_utc": "2027-01-02T06:30:24.088907+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/4068/DE/4068_DE_hour_1795993200000.json",
+        "sha256": "38214eef787641662a58b669488c3e3f287708a5e35f5beed687313b0e178bab",
+        "n_bytes": 3649,
+        "fetched_at_utc": "2027-01-02T06:30:24.891195+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/4068/DE/4068_DE_hour_1796598000000.json",
+        "sha256": "ad082f3338fbc2e29015b3fc2efa28c0e1f982b8e0951df590ba50d0916562c9",
+        "n_bytes": 3650,
+        "fetched_at_utc": "2027-01-02T06:30:25.296331+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/4068/DE/4068_DE_hour_1797202800000.json",
+        "sha256": "6e3e93e1de40917d6efc2a46f26c279634a217c62a57f0a5fb45142c040ecddc",
+        "n_bytes": 3655,
+        "fetched_at_utc": "2027-01-02T06:30:25.706368+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/4068/DE/4068_DE_hour_1797807600000.json",
+        "sha256": "7c03e4557c8c9131f125408d28be01ef7187b4bedb03bfdca5ce35eda503997d",
+        "n_bytes": 3657,
+        "fetched_at_utc": "2027-01-02T06:30:26.100132+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/122/DE/index_hour.json",
+        "sha256": "132666deac29569cdbc46d18f2706a81947681b373ed4391be8e76dc0d57dc93",
+        "n_bytes": 8794,
+        "fetched_at_utc": "2027-01-02T06:30:26.490626+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/122/DE/122_DE_hour_1794178800000.json",
+        "sha256": "0f281dff8474c4604723e466908410c9a5f3a79d459111e0ba2f794c0ab2f5df",
+        "n_bytes": 4246,
+        "fetched_at_utc": "2027-01-02T06:30:26.882004+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/122/DE/122_DE_hour_1794783600000.json",
+        "sha256": "90002d83c2779a11721750d84eebdfd569ec04e2ef9d054c4517828cbfe7b3ba",
+        "n_bytes": 4250,
+        "fetched_at_utc": "2027-01-02T06:30:27.287770+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/122/DE/122_DE_hour_1795388400000.json",
+        "sha256": "e79bc2f851d9a102e0e00d4b3713e7ffb38994ec6571c881726bfe1bff4da727",
+        "n_bytes": 4248,
+        "fetched_at_utc": "2027-01-02T06:30:27.682035+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/122/DE/122_DE_hour_1795993200000.json",
+        "sha256": "c1409863bd6d6c5a9deea3cb2c061dfa3977f872a94d2ed9736c7e7bef02b0c4",
+        "n_bytes": 4242,
+        "fetched_at_utc": "2027-01-02T06:30:28.074171+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/122/DE/122_DE_hour_1796598000000.json",
+        "sha256": "f790b9a3aa120a87d68e5375ff118dd745bc487688f9604e70bbc294a21ebee0",
+        "n_bytes": 4239,
+        "fetched_at_utc": "2027-01-02T06:30:28.454414+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/122/DE/122_DE_hour_1797202800000.json",
+        "sha256": "35e018dfb9e896ed325f3bd36dfb0d9710c7f26a2d80b02a9de98680d0802d86",
+        "n_bytes": 4244,
+        "fetched_at_utc": "2027-01-02T06:30:28.851047+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/122/DE/122_DE_hour_1797807600000.json",
+        "sha256": "10b4ce78d6fc5f5cc844879c086fd39f4c256412c374343cc8edfe9a549b65c5",
+        "n_bytes": 4247,
+        "fetched_at_utc": "2027-01-02T06:30:29.244674+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/122/DE/122_DE_hour_1798412400000.json",
+        "sha256": "a05cfa919ade40bdbb7d8aa086849c2124b5f0224eddc7e8d0efb3fd03309c3f",
+        "n_bytes": 3968,
+        "fetched_at_utc": "2027-01-02T06:30:29.637492+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/5097/DE/index_hour.json",
+        "sha256": "132666deac29569cdbc46d18f2706a81947681b373ed4391be8e76dc0d57dc93",
+        "n_bytes": 8794,
+        "fetched_at_utc": "2027-01-02T06:30:30.033285+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/5097/DE/5097_DE_hour_1794178800000.json",
+        "sha256": "dbd497cc41f908c6aea914d3b37903e4247c283cf0d937b2b159e4da03e53957",
+        "n_bytes": 4181,
+        "fetched_at_utc": "2027-01-02T06:30:30.703519+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/5097/DE/5097_DE_hour_1794783600000.json",
+        "sha256": "5f93fe96bdd5e5de2f2063a969d2c5c9ee725144c14347aa45889b29b393004d",
+        "n_bytes": 4251,
+        "fetched_at_utc": "2027-01-02T06:30:31.107999+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/5097/DE/5097_DE_hour_1795388400000.json",
+        "sha256": "7132fdc8f37be025da34ece3cf8234c70d6f76dd10687f84fc1fb492ad93790e",
+        "n_bytes": 4225,
+        "fetched_at_utc": "2027-01-02T06:30:31.504710+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/5097/DE/5097_DE_hour_1795993200000.json",
+        "sha256": "8c1b0a56c5c5499b19a96024eca34bcbaf0e646cdc5386b1312600d958ea71d7",
+        "n_bytes": 4151,
+        "fetched_at_utc": "2027-01-02T06:30:31.920305+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/5097/DE/5097_DE_hour_1796598000000.json",
+        "sha256": "97ffce760039049b8d4efa6177d6d0e60a3f16b1a59680319701ecb984347076",
+        "n_bytes": 4234,
+        "fetched_at_utc": "2027-01-02T06:30:32.302660+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/5097/DE/5097_DE_hour_1797202800000.json",
+        "sha256": "21413e0751103076e857b6a671a6058780a066a0aa857397143f523b0a319a6e",
+        "n_bytes": 4229,
+        "fetched_at_utc": "2027-01-02T06:30:32.687003+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/5097/DE/5097_DE_hour_1797807600000.json",
+        "sha256": "8735059c24223c7774242b331b66158fcc41776e4d36b365a9a25374d255043e",
+        "n_bytes": 4213,
+        "fetched_at_utc": "2027-01-02T06:30:33.089783+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/5097/DE/5097_DE_hour_1798412400000.json",
+        "sha256": "faded68784d27736c42ae92041211d43f4e7dca055166a063e47d4952807c222",
+        "n_bytes": 3966,
+        "fetched_at_utc": "2027-01-02T06:30:33.496206+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/715/DE/index_hour.json",
+        "sha256": "132666deac29569cdbc46d18f2706a81947681b373ed4391be8e76dc0d57dc93",
+        "n_bytes": 8794,
+        "fetched_at_utc": "2027-01-02T06:30:33.887438+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/715/DE/715_DE_hour_1794178800000.json",
+        "sha256": "31579402e2d0e19b93ef6c3e3e0403cbf18aea60c5eb776119864d00cb7d9fe7",
+        "n_bytes": 4245,
+        "fetched_at_utc": "2027-01-02T06:30:34.291072+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/715/DE/715_DE_hour_1794783600000.json",
+        "sha256": "04441b1e1e5f92077fecddaf9e1279dd9d640c0f7b81e592385ee918fc51ea25",
+        "n_bytes": 4251,
+        "fetched_at_utc": "2027-01-02T06:30:34.695640+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/715/DE/715_DE_hour_1795388400000.json",
+        "sha256": "e5a75861fe0462362fbf7e3514baed1a8e43dd62302b6787e1e0304112555cd0",
+        "n_bytes": 4247,
+        "fetched_at_utc": "2027-01-02T06:30:35.445879+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/715/DE/715_DE_hour_1795993200000.json",
+        "sha256": "e7553668cea1885234141c711ec83dd2501c390e8c3531deac16e2582b97d7ac",
+        "n_bytes": 4245,
+        "fetched_at_utc": "2027-01-02T06:30:35.855840+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/715/DE/715_DE_hour_1796598000000.json",
+        "sha256": "5b24c5079598c6dc91d88610fd8b9e72da19c0f96726a03d7c79216f6ab0e6b1",
+        "n_bytes": 4243,
+        "fetched_at_utc": "2027-01-02T06:30:36.535709+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/715/DE/715_DE_hour_1797202800000.json",
+        "sha256": "f8858e1df0bbb2645166ed98fcdf6d3b72a238715e3c74b17e0bfad3f189c764",
+        "n_bytes": 4245,
+        "fetched_at_utc": "2027-01-02T06:30:36.925977+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/715/DE/715_DE_hour_1797807600000.json",
+        "sha256": "b053824d9c90c212721a966a29292c0e883d1f1b5dc7c471df2197444f86bf54",
+        "n_bytes": 4245,
+        "fetched_at_utc": "2027-01-02T06:30:37.323758+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/715/DE/715_DE_hour_1798412400000.json",
+        "sha256": "2ca0566bf8cb12a40be37214a3af207123f285431209ea572e659da257c73507",
+        "n_bytes": 3964,
+        "fetched_at_utc": "2027-01-02T06:30:37.724346+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/123/DE/index_hour.json",
+        "sha256": "132666deac29569cdbc46d18f2706a81947681b373ed4391be8e76dc0d57dc93",
+        "n_bytes": 8794,
+        "fetched_at_utc": "2027-01-02T06:30:38.401177+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/123/DE/123_DE_hour_1794178800000.json",
+        "sha256": "7b9088d65190537b13ab3b93e2176303e70b7d41fd2f4367d973b9a64b0bddb1",
+        "n_bytes": 4152,
+        "fetched_at_utc": "2027-01-02T06:30:38.804148+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/123/DE/123_DE_hour_1794783600000.json",
+        "sha256": "abb60b9b88a19fdb883bdf27b289dc7a34f13d03c1c36f9a77e5fdfffda47f48",
+        "n_bytes": 4234,
+        "fetched_at_utc": "2027-01-02T06:30:39.192825+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/123/DE/123_DE_hour_1795388400000.json",
+        "sha256": "1820d235aeb384d04a96ec2541501fc6a7add90c10ab7db81881cb6f3aa65080",
+        "n_bytes": 4195,
+        "fetched_at_utc": "2027-01-02T06:30:40.648783+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/123/DE/123_DE_hour_1795993200000.json",
+        "sha256": "8bbf71f0c289f9355cb83358ba3b9c7e187413f261e999b7145c6b7bdea5a96f",
+        "n_bytes": 4125,
+        "fetched_at_utc": "2027-01-02T06:30:41.036659+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/123/DE/123_DE_hour_1796598000000.json",
+        "sha256": "9cd000d42841312c257b2076a9332bac10bf4874e6edec51b22bcff602d3184c",
+        "n_bytes": 4223,
+        "fetched_at_utc": "2027-01-02T06:30:41.457030+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/123/DE/123_DE_hour_1797202800000.json",
+        "sha256": "cf5cd970c68119cb531bdf51ff12d62119c1865374a95d005a3e65493c3a5f24",
+        "n_bytes": 4233,
+        "fetched_at_utc": "2027-01-02T06:30:41.844203+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/123/DE/123_DE_hour_1797807600000.json",
+        "sha256": "3b6f092d36796903d4bdf471ab359d640029cec996091aab8dccadd264b2a22c",
+        "n_bytes": 4188,
+        "fetched_at_utc": "2027-01-02T06:30:42.235194+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/123/DE/123_DE_hour_1798412400000.json",
+        "sha256": "7ca5b57814add0ef8c57166256ef73ef61161240cb6cabe70e71709e3c06cf02",
+        "n_bytes": 3967,
+        "fetched_at_utc": "2027-01-02T06:30:42.621036+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/3791/DE/index_hour.json",
+        "sha256": "132666deac29569cdbc46d18f2706a81947681b373ed4391be8e76dc0d57dc93",
+        "n_bytes": 8794,
+        "fetched_at_utc": "2027-01-02T06:30:43.004965+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/3791/DE/3791_DE_hour_1794178800000.json",
+        "sha256": "7dd7ca636fe1d6820d0eb2857849c41a1862fc12f68157438171c98a74cb7824",
+        "n_bytes": 4007,
+        "fetched_at_utc": "2027-01-02T06:30:43.403047+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/3791/DE/3791_DE_hour_1794783600000.json",
+        "sha256": "cd5cb0eb8e9f441d7283fee55c2d1ec3358edec824d3f77543c578a63ff0710b",
+        "n_bytes": 4072,
+        "fetched_at_utc": "2027-01-02T06:30:43.823594+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/3791/DE/3791_DE_hour_1795388400000.json",
+        "sha256": "c55296445cdd30066cb93e48c4cffdb108c0d51b09ac3a0e1713dfcfbc7bbdc2",
+        "n_bytes": 4058,
+        "fetched_at_utc": "2027-01-02T06:30:44.221176+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/3791/DE/3791_DE_hour_1795993200000.json",
+        "sha256": "0fabd1d73c9d0cc8af129e6457615e99ea154c0f8dcb89a27323b0d0d7a48385",
+        "n_bytes": 4003,
+        "fetched_at_utc": "2027-01-02T06:30:44.607653+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/3791/DE/3791_DE_hour_1796598000000.json",
+        "sha256": "d68a9cb2bc4283f08feb9312a3665158185e3cf50c5e94d2adc088dcb888370f",
+        "n_bytes": 4073,
+        "fetched_at_utc": "2027-01-02T06:30:45.001501+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/3791/DE/3791_DE_hour_1797202800000.json",
+        "sha256": "7c38ef2b4298f20fa0e40869c1ea9a1cfef3179f3089783d36d8af814144fe28",
+        "n_bytes": 4064,
+        "fetched_at_utc": "2027-01-02T06:30:45.381804+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/3791/DE/3791_DE_hour_1797807600000.json",
+        "sha256": "550296fe22fbe43ec4b57cf72967ce7999d38f9e33d071fcbe013b0fcf02c3fd",
+        "n_bytes": 4061,
+        "fetched_at_utc": "2027-01-02T06:30:45.780502+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/3791/DE/3791_DE_hour_1798412400000.json",
+        "sha256": "e009366286a0e8eccf61866b9961ee285c3761567eeefe8261bff8edec2d7fe4",
+        "n_bytes": 3870,
+        "fetched_at_utc": "2027-01-02T06:30:46.159820+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/125/DE/index_hour.json",
+        "sha256": "132666deac29569cdbc46d18f2706a81947681b373ed4391be8e76dc0d57dc93",
+        "n_bytes": 8794,
+        "fetched_at_utc": "2027-01-02T06:30:46.569794+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/125/DE/125_DE_hour_1794178800000.json",
+        "sha256": "caf2e288537184cfbf906ded5c8cd844feb15aa4a2b20d7d4a65e85c734f012a",
+        "n_bytes": 3706,
+        "fetched_at_utc": "2027-01-02T06:30:46.980022+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/125/DE/125_DE_hour_1794783600000.json",
+        "sha256": "0f446c2dbe8312c9dd1d12ea10cc9ed1006af26f7ca0d0026a61c0a61d896409",
+        "n_bytes": 3687,
+        "fetched_at_utc": "2027-01-02T06:30:47.390457+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/125/DE/125_DE_hour_1795388400000.json",
+        "sha256": "1ba1cdac946f15fdb772cd86c4f5d22e2558651881f0c0cdd2cdd8a0b920f278",
+        "n_bytes": 3704,
+        "fetched_at_utc": "2027-01-02T06:30:47.793147+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/125/DE/125_DE_hour_1795993200000.json",
+        "sha256": "477aabed2563af2fd639b7f42f6b226971914c8b76ce71e41d1751a7a2e28919",
+        "n_bytes": 3673,
+        "fetched_at_utc": "2027-01-02T06:30:48.186302+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/125/DE/125_DE_hour_1796598000000.json",
+        "sha256": "027bf1e881904c2cc68f5c0d7745a233f4e5fe7670ea3fa91d68986e96d84c1b",
+        "n_bytes": 3643,
+        "fetched_at_utc": "2027-01-02T06:30:48.600519+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/125/DE/125_DE_hour_1797202800000.json",
+        "sha256": "09ec1e3030e6df626cf1fd02fc7b2e29692f62e99eb1917ab3be36d225bf9591",
+        "n_bytes": 3658,
+        "fetched_at_utc": "2027-01-02T06:30:48.997175+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/125/DE/125_DE_hour_1797807600000.json",
+        "sha256": "6f4d6619fe03f8c6fb9a825923a87f93ff4b452502e3bf58540c5d76c874686e",
+        "n_bytes": 3649,
+        "fetched_at_utc": "2027-01-02T06:30:49.407700+00:00"
+      },
+      {
+        "url": "https://www.smard.de/app/chart_data/125/DE/125_DE_hour_1798412400000.json",
+        "sha256": "b673dd9b7949adbb7d8881a6ce30213676d37469772f023a7ab8917d08b7d73d",
+        "n_bytes": 3625,
+        "fetched_at_utc": "2027-01-02T06:30:49.795553+00:00"
+      }
+    ],
+    "open_meteo": [
+      {
+        "url": "https://api.open-meteo.com/v1/forecast?latitude=53.55&longitude=8.58&hourly=wind_speed_100m%2Cwind_direction_100m%2Cwind_gusts_10m%2Ctemperature_2m%2Cshortwave_radiation%2Cdirect_radiation%2Ccloud_cover%2Csurface_pressure&forecast_days=3&timezone=UTC&wind_speed_unit=ms&temperature_unit=celsius&precipitation_unit=mm",
+        "sha256": "9133c05652a620484997509f566c48ecdd6e444af21637d29a513194bded51d4",
+        "n_bytes": 4612,
+        "fetched_at_utc": "2027-01-02T06:30:49.890175+00:00"
+      },
+      {
+        "url": "https://api.open-meteo.com/v1/forecast?latitude=54.09&longitude=12.14&hourly=wind_speed_100m%2Cwind_direction_100m%2Cwind_gusts_10m%2Ctemperature_2m%2Cshortwave_radiation%2Cdirect_radiation%2Ccloud_cover%2Csurface_pressure&forecast_days=3&timezone=UTC&wind_speed_unit=ms&temperature_unit=celsius&precipitation_unit=mm",
+        "sha256": "2919207508e4a78454de2b11a30b4057d7beac724e9099f0fb3b31f556010ac4",
+        "n_bytes": 4574,
+        "fetched_at_utc": "2027-01-02T06:30:50.005555+00:00"
+      },
+      {
+        "url": "https://api.open-meteo.com/v1/forecast?latitude=52.13&longitude=11.62&hourly=wind_speed_100m%2Cwind_direction_100m%2Cwind_gusts_10m%2Ctemperature_2m%2Cshortwave_radiation%2Cdirect_radiation%2Ccloud_cover%2Csurface_pressure&forecast_days=3&timezone=UTC&wind_speed_unit=ms&temperature_unit=celsius&precipitation_unit=mm",
+        "sha256": "3a3651bfbfcbaf89e128d0fb27d331dafd52daaaa92f0d3b5fe7d630f645e132",
+        "n_bytes": 4578,
+        "fetched_at_utc": "2027-01-02T06:30:50.097191+00:00"
+      },
+      {
+        "url": "https://api.open-meteo.com/v1/forecast?latitude=54.0&longitude=6.6&hourly=wind_speed_100m%2Cwind_direction_100m%2Cwind_gusts_10m%2Ctemperature_2m%2Cshortwave_radiation%2Cdirect_radiation%2Ccloud_cover%2Csurface_pressure&forecast_days=3&timezone=UTC&wind_speed_unit=ms&temperature_unit=celsius&precipitation_unit=mm",
+        "sha256": "36b5f4cc89de5b60ca87333d5b517a82de6c78c4686cf79ba8cb57c8d1355272",
+        "n_bytes": 4668,
+        "fetched_at_utc": "2027-01-02T06:30:50.188623+00:00"
+      },
+      {
+        "url": "https://api.open-meteo.com/v1/forecast?latitude=51.31&longitude=9.49&hourly=wind_speed_100m%2Cwind_direction_100m%2Cwind_gusts_10m%2Ctemperature_2m%2Cshortwave_radiation%2Cdirect_radiation%2Ccloud_cover%2Csurface_pressure&forecast_days=3&timezone=UTC&wind_speed_unit=ms&temperature_unit=celsius&precipitation_unit=mm",
+        "sha256": "ebca17ee0f1e5ccc252d398ea09ff123c155364adcb61da65cdac4a85653ebeb",
+        "n_bytes": 4560,
+        "fetched_at_utc": "2027-01-02T06:30:50.277147+00:00"
+      },
+      {
+        "url": "https://api.open-meteo.com/v1/forecast?latitude=50.94&longitude=6.96&hourly=wind_speed_100m%2Cwind_direction_100m%2Cwind_gusts_10m%2Ctemperature_2m%2Cshortwave_radiation%2Cdirect_radiation%2Ccloud_cover%2Csurface_pressure&forecast_days=3&timezone=UTC&wind_speed_unit=ms&temperature_unit=celsius&precipitation_unit=mm",
+        "sha256": "4307f7f031ae90914e596dbf1e15919d40c30aa556985fce547106194c2140b8",
+        "n_bytes": 4594,
+        "fetched_at_utc": "2027-01-02T06:30:50.363120+00:00"
+      },
+      {
+        "url": "https://api.open-meteo.com/v1/forecast?latitude=48.14&longitude=11.58&hourly=wind_speed_100m%2Cwind_direction_100m%2Cwind_gusts_10m%2Ctemperature_2m%2Cshortwave_radiation%2Cdirect_radiation%2Ccloud_cover%2Csurface_pressure&forecast_days=3&timezone=UTC&wind_speed_unit=ms&temperature_unit=celsius&precipitation_unit=mm",
+        "sha256": "0ce21b9c191a05df62526ee799af601d25d4fe13d9569557f72b3cbd1d5cc35b",
+        "n_bytes": 4588,
+        "fetched_at_utc": "2027-01-02T06:30:50.536516+00:00"
+      },
+      {
+        "url": "https://api.open-meteo.com/v1/forecast?latitude=48.0&longitude=7.85&hourly=wind_speed_100m%2Cwind_direction_100m%2Cwind_gusts_10m%2Ctemperature_2m%2Cshortwave_radiation%2Cdirect_radiation%2Ccloud_cover%2Csurface_pressure&forecast_days=3&timezone=UTC&wind_speed_unit=ms&temperature_unit=celsius&precipitation_unit=mm",
+        "sha256": "2e75407a4e4704cde552718828236417d850435660a6c6fd7b757c62bb2457bb",
+        "n_bytes": 4572,
+        "fetched_at_utc": "2027-01-02T06:30:50.638907+00:00"
+      }
+    ]
+  },
+  "disclaimer": "Forecast only. No tradeable edge is claimed and no P&L is implied. See PREREGISTRATION.md for the calls being made and what counts as a null."
+}
